@@ -1,0 +1,19 @@
+{
+  "name": "jzt-pipeline",
+  "version": "0.1.0",
+  "private": true,
+  "description": "京东京准通(JZT)投放数据自动化采集与看板数据供给（P0+P1 只读一期）",
+  "main": "src/core/jzt_core.js",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js",
+    "doctor": "node --disable-warning=ExperimentalWarning src/cli.js doctor",
+    "collect": "node --disable-warning=ExperimentalWarning src/cli.js collect",
+    "monthly": "node --disable-warning=ExperimentalWarning src/cli.js monthly",
+    "report": "node --disable-warning=ExperimentalWarning src/cli.js report"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

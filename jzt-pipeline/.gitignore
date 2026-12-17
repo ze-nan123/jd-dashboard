@@ -1,0 +1,17 @@
+# ---- 凭证与本地配置（禁止入库）----
+config/api_config.json
+config/sku_category.json
+.env
+.env.*
+*.pem
+*.key
+
+# ---- 运行产物 ----
+data/
+*.db
+*.db-wal
+*.db-shm
+logs/
+
+# ---- 依赖 ----
+node_modules/

@@ -1,0 +1,22 @@
+{
+  "_comment": "字段结构参考原工程 api_config.json，但只保留 JOS 取数需要的字段。真实值请填到 config/api_config.json（已被 .gitignore 忽略），或用环境变量注入。禁止把真实凭证提交到仓库。",
+  "current": "default",
+  "accounts": {
+    "default": {
+      "name": "<店铺名称>",
+      "appKey": "<APP_KEY>",
+      "appSecret": "<APP_SECRET>",
+      "accessToken": "<ACCESS_TOKEN>",
+      "refreshToken": "<REFRESH_TOKEN>",
+      "pin": "<店铺名称>"
+    },
+    "acc_second": {
+      "name": "<第二家店>",
+      "appKey": "<APP_KEY>",
+      "appSecret": "<APP_SECRET>",
+      "accessToken": "<ACCESS_TOKEN>",
+      "refreshToken": "<REFRESH_TOKEN>",
+      "pin": "<第二家店>"
+    }
+  }
+}
