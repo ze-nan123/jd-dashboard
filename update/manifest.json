@@ -1,0 +1,7 @@
+{
+  "version": "1.7.2",
+  "url": "https://api.github.com/repos/ze-nan123/jd-dashboard/releases/assets/900456167",
+  "sha256": "ee5ebda5b6a16c145be862fb3adfcb51574c45907360e7c0860a1678290058b8",
+  "notes": "v1.7.2：常驻更新器支持 GitHub Release 模式，asset digest 优先校验；私有仓库拉取 asset 需带 Authorization: Bearer <token>，Accept: application/octet-stream。",
+  "publishedAt": "2026-12-18T17:59:21+08:00"
+}
