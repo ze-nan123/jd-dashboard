@@ -419,6 +419,24 @@ if (-not $cfg) {
   exit 1
 }
 
+# 配置里的 installDir 可能指向旧安装目录；以 updater.ps1 实际所在目录为准并回写
+if ($cfg.installDir) {
+  $cfgDir = ([string]$cfg.installDir).TrimEnd('\').TrimEnd('/')
+  $rootDir = $root.TrimEnd('\').TrimEnd('/')
+  if ($cfgDir -and ($cfgDir -ne $rootDir)) {
+    try {
+      if ($cfg.PSObject.Properties['installDir']) { $cfg.installDir = $root }
+      else { $cfg | Add-Member -NotePropertyName installDir -NotePropertyValue $root }
+      $fixedJson = $cfg | ConvertTo-Json -Depth 6
+      $fixedEnc = New-Object System.Text.UTF8Encoding($false)
+      [System.IO.File]::WriteAllText($configPath, $fixedJson, $fixedEnc)
+      Write-Log ('已修正配置 installDir：' + $cfgDir + ' -> ' + $root)
+    } catch {
+      Write-Log ('修正配置 installDir 失败：' + $_.Exception.Message)
+    }
+  }
+}
+
 $enabled = $true
 if ($null -ne $cfg.enabled) { $enabled = ConvertTo-BoolSafe $cfg.enabled }
 if (-not $enabled) {

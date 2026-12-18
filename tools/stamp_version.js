@@ -22,6 +22,8 @@ const FEATURE = 'v1.7.2 常驻更新器：updater.ps1 按 feed manifest 自动�
 if (!features.some(f => f.indexOf('v1.7.2') === 0)) features.push(FEATURE);
 const FEATURE_173 = 'v1.7.3 更新器安装修正：GitHub 模式不再误报 feedUrl 为空；安装完成提示与桌面说明改为 GitHub/feed 双模式；公开仓库默认匿名（token 留空不发送 Authorization），私有仓库填 token';
 if (!features.some(f => f.indexOf('v1.7.3') === 0)) features.push(FEATURE_173);
+const FEATURE_174 = 'v1.7.4 一键修复：修复看板.bat/repair.ps1 诊断 8787 监听进程、所有安装目录与版本、update.log/update.json，停止旧进程后应用修复包、修正 installDir 并校验 /api/version；updater 修正 installDir 与实际安装目录不一致';
+if (!features.some(f => f.indexOf('v1.7.4') === 0)) features.push(FEATURE_174);
 
 const info = {
   name: prev.name || 'jd-dashboard-portable-win64',

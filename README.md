@@ -45,7 +45,7 @@ DASH_PORT=9000 DASH_DB_PATH=/tmp/demo.db npm start
 
 ## 1.1 自动更新与发布
 
-当前版本 **v1.7.3**。常驻更新器安装包见 `dist/jzt-updater-setup.zip`，更新包见 `dist/jzt-update-v1.7.3.zip`。
+当前版本 **v1.7.4**。常驻更新器安装包见 `dist/jzt-updater-setup.zip`，更新包见 `dist/jzt-update-v1.7.4.zip`，一键修复包见 `dist/jzt-repair-v1.7.4.zip`。
 
 GitHub 模式配置（`%LOCALAPPDATA%\JztDashboard\config\update.json`）：
 

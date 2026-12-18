@@ -1,6 +1,6 @@
 {
   "name": "jd-auto-dashboard",
-  "version": "1.7.3",
+  "version": "1.7.4",
   "private": true,
   "description": "京东自动化看板 · 一期（只读）：jzt-pipeline 采集层 + 只读 API + 原型页面",
   "engines": {
