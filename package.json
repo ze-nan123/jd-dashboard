@@ -1,0 +1,22 @@
+{
+  "name": "jd-auto-dashboard",
+  "version": "1.6.1",
+  "private": true,
+  "description": "京东自动化看板 · 一期（只读）：jzt-pipeline 采集层 + 只读 API + 原型页面",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "seed": "node --disable-warning=ExperimentalWarning server/seed.js",
+    "seed:http": "NODE_USE_ENV_PROXY=1 node --use-env-proxy --disable-warning=ExperimentalWarning server/seed.js",
+    "collect:legacy": "NODE_USE_ENV_PROXY=1 node --use-env-proxy --disable-warning=ExperimentalWarning server/legacy_collect.js",
+    "automation:scan": "node --disable-warning=ExperimentalWarning server/automation_scan.js",
+    "write:cap": "node --disable-warning=ExperimentalWarning server/write_cap_cli.js",
+    "preflight:http": "NODE_USE_ENV_PROXY=1 node --use-env-proxy --disable-warning=ExperimentalWarning server/preflight.js",
+    "probe:zhanwai": "NODE_USE_ENV_PROXY=1 node --use-env-proxy --disable-warning=ExperimentalWarning server/zhanwai_probe.js",
+    "start": "node --disable-warning=ExperimentalWarning server/server.js",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js",
+    "test:pipeline": "node --disable-warning=ExperimentalWarning --test jzt-pipeline/test/*.test.js"
+  },
+  "dependencies": {}
+}

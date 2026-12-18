@@ -1,0 +1,50 @@
+{
+  "port": 8787,
+  "accountKey": "default",
+  "asOfOptions": [
+    { "date": "2026-12-16", "label": "报告日" },
+    { "date": "2026-12-15", "label": "历史日" },
+    { "date": "2026-12-14", "label": "历史日" },
+    { "date": "2026-12-09", "label": "周报节点" },
+    { "date": "2026-12-02", "label": "历史日" }
+  ],
+  "caliber": {
+    "categoryShareDenominator": "mapped",
+    "baselineMode": "auto",
+    "cpdGmvFactor": 4.2
+  },
+  "channelGroups": {
+    "搜索快车": "站内",
+    "推荐广告": "站内",
+    "智能投放": "站内",
+    "全站营销": "站内",
+    "站外广告": "站外"
+  },
+  "categoryMapping": {
+    "status": "mock",
+    "source": "dwd.ad_sku_daily.category（mock transport 内联映射）",
+    "note": "商品→品类映射表 dim.sku_category_map 未接入；品类维度来自 mock SKU 行内 category，覆盖率按已映射消耗计算。"
+  },
+  "cpdPositionCells": {
+    "首页焦点图": "第 1 屏 · 轮播首帧",
+    "搜索品牌专区": "搜索结果页 · 首屏",
+    "品类首屏": "品类页 · 首屏",
+    "品牌头条": "信息流 · 头条位",
+    "频道通栏": "频道页 · 通栏"
+  },
+  "reports": {
+    "daily": ["2026-12-16", "2026-12-15", "2026-12-14"],
+    "weekly": [
+      { "asOf": "2026-12-15", "week": 51 },
+      { "asOf": "2026-12-09", "week": 50 }
+    ]
+  },
+  "seed": {
+    "dailyStart": "2026-11-01",
+    "dailyEnd": "2026-12-15",
+    "dailyRanges": [
+      { "start": "2026-11-01", "end": "2026-11-15" },
+      { "start": "2026-12-01", "end": "2026-12-15" }
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+[
+  { "skuId": "10050297339660", "name": "Redmi Note 14 Pro 5G 12+256G", "category": "手机通讯", "tag": "主推", "dailyCost": 32000, "roi": 7.2, "cpc": 2.05 },
+  { "skuId": "10053164625726", "name": "海尔 501L 十字对开门冰箱", "category": "家用电器", "tag": "主推", "dailyCost": 24000, "roi": 5.6, "cpc": 1.42 },
+  { "skuId": "10053164625727", "name": "联想 小新 Pro 16 2026 锐龙版", "category": "电脑办公", "tag": "主推", "dailyCost": 18000, "roi": 4.9, "cpc": 1.68 },
+  { "skuId": "10053164625728", "name": "珀莱雅 双抗精华 3.0 50ml", "category": "美妆护肤", "tag": "主推", "dailyCost": 14000, "roi": 6.1, "cpc": 0.92 },
+  { "skuId": "10053164625729", "name": "安踏 氮科技跑鞋 男款", "category": "运动户外", "tag": "主推", "dailyCost": 9000, "roi": 4.4, "cpc": 0.78 },
+  { "skuId": "10053164625730", "name": "京东京造 智能电动牙刷 Pro", "category": "个护清洁", "tag": "新品", "onlineDays": 9, "dailyCost": 12000, "roi": 3.8, "cpc": 0.66 },
+  { "skuId": "10053164625731", "name": "Redmi Book 14 2026 锐龙版", "category": "电脑办公", "tag": "新品", "onlineDays": 16, "dailyCost": 8000, "roi": 3.2, "cpc": 1.35 },
+  { "skuId": "10053164625732", "name": "babycare 婴儿推车 轻便款", "category": "母婴", "tag": "新品", "onlineDays": 23, "dailyCost": 6000, "roi": 3.6, "cpc": 0.81 },
+  { "skuId": "10053164625733", "name": "东方树叶 900ml×12 整箱", "category": "食品饮料", "tag": "新品", "onlineDays": 31, "dailyCost": 4000, "roi": 5.2, "cpc": 0.42 },
+  { "skuId": "10053164625734", "name": "小米 自带线充电宝 20000mAh", "category": "手机通讯", "tag": "新品", "onlineDays": 12, "dailyCost": 3000, "roi": 4.8, "cpc": 0.55 },
+
+  { "skuId": "10053164625741", "name": "荣耀 Magic 7 12+512G", "category": "手机通讯", "dailyCost": 90000, "roi": 5.2, "cpc": 1.2 },
+  { "skuId": "10053164625742", "name": "OPPO Find X8 16+512G", "category": "手机通讯", "dailyCost": 60000, "roi": 4.6, "cpc": 0.9 },
+  { "skuId": "10053164625743", "name": "美的 508L 法式多门冰箱", "category": "家用电器", "dailyCost": 70000, "roi": 6.4, "cpc": 1.5 },
+  { "skuId": "10053164625744", "name": "格力 1.5 匹挂机空调", "category": "家用电器", "dailyCost": 50000, "roi": 5.1, "cpc": 1.1 },
+  { "skuId": "10053164625745", "name": "华为 MateBook 14 2026", "category": "电脑办公", "dailyCost": 55000, "roi": 4.2, "cpc": 1.3 },
+  { "skuId": "10053164625746", "name": "惠普 星 Book Pro 14", "category": "电脑办公", "dailyCost": 35000, "roi": 3.9, "cpc": 1.0 },
+  { "skuId": "10053164625747", "name": "兰蔻 小黑瓶精华 50ml", "category": "美妆护肤", "dailyCost": 38000, "roi": 6.6, "cpc": 0.8 },
+  { "skuId": "10053164625748", "name": "雅诗兰黛 小棕瓶眼霜", "category": "美妆护肤", "dailyCost": 26000, "roi": 5.9, "cpc": 0.7 },
+  { "skuId": "10053164625749", "name": "舒肤佳 沐浴露 家庭装", "category": "个护清洁", "dailyCost": 24000, "roi": 5.4, "cpc": 0.6 },
+  { "skuId": "10053164625750", "name": "三只松鼠 坚果大礼包", "category": "食品饮料", "dailyCost": 20000, "roi": 4.7, "cpc": 0.4 },
+  { "skuId": "10053164625751", "name": "李宁 䨻科技 跑步鞋", "category": "运动户外", "dailyCost": 18000, "roi": 4.1, "cpc": 0.7 },
+  { "skuId": "10053164625752", "name": "帮宝适 一级帮纸尿裤", "category": "母婴", "dailyCost": 14000, "roi": 3.7, "cpc": 0.6 }
+]

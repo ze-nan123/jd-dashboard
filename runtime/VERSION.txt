@@ -1,0 +1,17 @@
+京东自动化看板 · 内置 Node 运行时
+====================================
+
+Node.js 版本：v22.24.0 LTS (Jod)
+平台：Windows x64
+来源：https://nodejs.org/dist/v22.24.0/node-v22.24.0-win-x64.zip
+官方压缩包 SHA-256：4263b6f719b291ceec663d4416100e745429f3981e76eb97d362409e635e3366
+
+包内文件：
+- node.exe   SHA-256：f691be7921d1e32d13307f3ed4ef16958d2ea36b69586c5a51043cbd220ca825
+- LICENSE    SHA-256：8cc9bb466b19fc7e7cc99d03e9df1132021fda8b01eea2624c58bb372dbef576
+- VERSION.txt（本文件）
+
+说明：
+- 仅保留运行看板所需的 node.exe 与 LICENSE，已移除 npm、npx、corepack、docs、include 等。
+- 启动脚本优先使用 runtime\node.exe；若缺失则回退系统 Node.js（需 22.5+）。
+- 本运行时不需要安装，不写注册表，删除包目录即可移除。

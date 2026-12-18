@@ -1,0 +1,20 @@
+{
+  "name": "jd-automation-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "京准通自动化平台 - 后端API代理服务 + 前端看板 (server.js :8765)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "build": "node scripts/check-syntax.js",
+    "lint": "node scripts/check-syntax.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@larksuiteoapi/node-sdk": "^1.77.0",
+    "xlsx": "^0.18.5"
+  }
+}

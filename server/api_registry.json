@@ -1,0 +1,2797 @@
+{
+  "generatedFrom": "jzt-original/index.html 接口注册表",
+  "generatedAt": "2026-12-17",
+  "stats": {
+    "rawEntries": 298,
+    "uniqueMethods": 281,
+    "writeHidden": 128,
+    "readEntries": 156,
+    "modules": 27
+  },
+  "modules": [
+    {
+      "name": "DMP人群",
+      "count": 31
+    },
+    {
+      "name": "通用报表",
+      "count": 16
+    },
+    {
+      "name": "财务",
+      "count": 15
+    },
+    {
+      "name": "创意素材",
+      "count": 11
+    },
+    {
+      "name": "快车",
+      "count": 10
+    },
+    {
+      "name": "行业大盘",
+      "count": 9
+    },
+    {
+      "name": "推荐广告",
+      "count": 8
+    },
+    {
+      "name": "互动广告",
+      "count": 7
+    },
+    {
+      "name": "关键词",
+      "count": 6
+    },
+    {
+      "name": "智能投放",
+      "count": 6
+    },
+    {
+      "name": "站外全站",
+      "count": 6
+    },
+    {
+      "name": "SKU创意",
+      "count": 4
+    },
+    {
+      "name": "其他",
+      "count": 4
+    },
+    {
+      "name": "创意(material)",
+      "count": 3
+    },
+    {
+      "name": "品牌合约",
+      "count": 3
+    },
+    {
+      "name": "单元管理",
+      "count": 2
+    },
+    {
+      "name": "店铺",
+      "count": 2
+    },
+    {
+      "name": "操作日志",
+      "count": 2
+    },
+    {
+      "name": "自定义报表",
+      "count": 2
+    },
+    {
+      "name": "计划管理",
+      "count": 2
+    },
+    {
+      "name": "RTA",
+      "count": 1
+    },
+    {
+      "name": "出价建议",
+      "count": 1
+    },
+    {
+      "name": "商品定向",
+      "count": 1
+    },
+    {
+      "name": "快车创意",
+      "count": 1
+    },
+    {
+      "name": "订单明细",
+      "count": 1
+    },
+    {
+      "name": "追踪",
+      "count": 1
+    },
+    {
+      "name": "门店报表",
+      "count": 1
+    }
+  ],
+  "entries": [
+    {
+      "module": "DMP人群",
+      "method": "jingdong.ads.dsp.rtb.featured.recommendDmpList.v2",
+      "desc": "推荐人群列表",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "DMP人群",
+      "method": "jingdong.ads.dsp.rtb.kuaiche.dmplist.v2",
+      "desc": "快车人群溢价绑定（只读）",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "runtime-proxy"
+    },
+    {
+      "module": "DMP人群",
+      "method": "jingdong.ads.ibg.UniversalJosService.dmpDetail.v1",
+      "desc": "报表通用API - DMP明细报表",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "DMP人群",
+      "method": "jingdong.ads.ibg.UniversalJosService.dmpList.v1",
+      "desc": "报表通用API - DMP效果报表",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "DMP人群",
+      "method": "jingdong.dmp.common.crowd.query",
+      "desc": "人群查询",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "DMP人群",
+      "method": "jingdong.dmp.common.smartcrowd.get",
+      "desc": "智能人群",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "DMP人群",
+      "method": "jingdong.dmp.common.zt.area.info.get",
+      "desc": "地域信息",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "DMP人群",
+      "method": "jingdong.dmp.common.zt.area.order.top",
+      "desc": "查询腾讯媒体地域top信息",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "DMP人群",
+      "method": "jingdong.dmp.common.zt.crowd.list.query",
+      "desc": "站外人群列表",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "DMP人群",
+      "method": "jingdong.dmp.common.zt.dimension.get",
+      "desc": "维度",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "DMP人群",
+      "method": "jingdong.dmp.common.zt.jtmf.query",
+      "desc": "京t魔方",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "DMP人群",
+      "method": "jingdong.dmp.common.zt.media.crowd.estimate",
+      "desc": "媒体人群预估",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "DMP人群",
+      "method": "jingdong.dmp.common.zt.media.crowd.get",
+      "desc": "媒体人群",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "DMP人群",
+      "method": "jingdong.dmp.common.zt.media.crowd.name.valid",
+      "desc": "媒体人群名校验",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "DMP人群",
+      "method": "jingdong.dmp.dig.crowd.task.all.category",
+      "desc": "查询类目列表数据",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "DMP人群",
+      "method": "jingdong.dmp.new.crowd.detail",
+      "desc": "人群详情",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "DMP人群",
+      "method": "jingdong.dmp.new.crowd.estimateCrowdNumByCrowdId",
+      "desc": "人群预估数",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "DMP人群",
+      "method": "jingdong.dmp.new.crowd.group.list",
+      "desc": "人群分组",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "DMP人群",
+      "method": "jingdong.dmp.new.crowd.group.refjson",
+      "desc": "查询单元和人群的绑定关系数据",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "DMP人群",
+      "method": "jingdong.dmp.new.dimen.category.list",
+      "desc": "维度分类",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "DMP人群",
+      "method": "jingdong.dmp.new.resource.list",
+      "desc": "资源列表",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "DMP人群",
+      "method": "jingdong.dmp.new.tag.board.list",
+      "desc": "标签看板",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "DMP人群",
+      "method": "jingdong.dmp.new.tag.detail",
+      "desc": "标签详情",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "DMP人群",
+      "method": "jingdong.dmp.new.tag.info.words",
+      "desc": "根据ip类型和ip名称搜索",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "DMP人群",
+      "method": "jingdong.dmp.new.tag.list.v1",
+      "desc": "获取标签列表数据",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "DMP人群",
+      "method": "jingdong.dmp.new.tag.portrait.estimage",
+      "desc": "查询标签预估接口",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "DMP人群",
+      "method": "jingdong.dmp.new.tag.price.scope",
+      "desc": "标签价格区间",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "DMP人群",
+      "method": "jingdong.dmp.new.tag.query.self",
+      "desc": "商家查询自有数据",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "DMP人群",
+      "method": "jingdong.dmp.new.tag.recommend.category",
+      "desc": "查询sku推荐类目",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "DMP人群",
+      "method": "jingdong.dmp.new.tag.set.detail",
+      "desc": "标签集合详情",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "DMP人群",
+      "method": "jingdong.dmp.new.tag.value.query",
+      "desc": "标签值查询",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "RTA",
+      "method": "jingdong.ads.rta.cdp.strategy.list",
+      "desc": "RTA策略列表",
+      "kind": "read",
+      "params": {
+        "data": {},
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "SKU创意",
+      "method": "jingdong.ads.dsp.rtb.getSkuDetailInfo",
+      "desc": "获取sku详细信息",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "SKU创意",
+      "method": "jingdong.ads.dsp.rtb.keyword.sku.recommend.list.v2",
+      "desc": "搜索快车商品推词",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "SKU创意",
+      "method": "jingdong.ads.dsp.rtbad.faced.materialquery.queryRecommendSkuList",
+      "desc": "查询推荐商品服务",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "SKU创意",
+      "method": "jingdong.dmp.new.tag.info.skus",
+      "desc": "标签中获取sku信息",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "互动广告",
+      "method": "jingdong.ads.dsp.rtb.featured.adGroupList.v2",
+      "desc": "查询单元列表",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "互动广告",
+      "method": "jingdong.ads.dsp.rtb.featured.adList.v2",
+      "desc": "查询创意列表",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "互动广告",
+      "method": "jingdong.ads.dsp.rtb.featured.campaignList.v2",
+      "desc": "计划列表",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "互动广告",
+      "method": "jingdong.ads.dsp.rtb.featured.getAdGroup.v2",
+      "desc": "获取单元信息",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "互动广告",
+      "method": "jingdong.ads.dsp.rtb.featured.getCampaign.v2",
+      "desc": "获取互动广告投放计划详细信息",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "互动广告",
+      "method": "jingdong.ads.dsp.rtb.featured.getPosPackageList",
+      "desc": "获取可绑定的流量包",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "互动广告",
+      "method": "jingdong.ads.dsp.rtb.featured.posPackageList",
+      "desc": "流量包层级推广管理列表",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "关键词",
+      "method": "jingdong.ads.dsp.rtb.keyword.boot.recommend.list.v2",
+      "desc": "搜索快车商品核心拓词",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "campaignId": "<计划ID>",
+          "adGroupId": "<单元ID>",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "关键词",
+      "method": "jingdong.ads.dsp.rtb.keyword.findKeyWordHistory",
+      "desc": "查询关键词历史用词",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "campaignId": "<计划ID>",
+          "adGroupId": "<单元ID>",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "关键词",
+      "method": "jingdong.ads.dsp.rtb.keyword.info",
+      "desc": "关键词信息",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "campaignId": "<计划ID>",
+          "adGroupId": "<单元ID>",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "关键词",
+      "method": "jingdong.ads.dsp.rtb.keyword.query.v2",
+      "desc": "查询单元下关键词投放信息",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "campaignId": "<计划ID>",
+          "adGroupId": "<单元ID>",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "关键词",
+      "method": "jingdong.ads.dsp.rtb.keyword.shop.recommend.list",
+      "desc": "店铺词推荐",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "campaignId": "<计划ID>",
+          "adGroupId": "<单元ID>",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "关键词",
+      "method": "jingdong.ads.ibg.UniversalJosService.keyword.query.v2",
+      "desc": "关键词报表",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "campaignId": "<计划ID>",
+          "adGroupId": "<单元ID>",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "其他",
+      "method": "jingdong.ads.ads.tools.api.AdFileApiService.videoPreSignedUrlGet",
+      "desc": "视频上传预签名地址",
+      "kind": "read",
+      "params": {
+        "data": {},
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "其他",
+      "method": "jingdong.ads.dsp.rtb.area.query.v2",
+      "desc": "获取地域字典",
+      "kind": "read",
+      "params": {
+        "data": {},
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "其他",
+      "method": "jingdong.ads.dsp.rtb.jxkeyword.list",
+      "desc": "精选关键词",
+      "kind": "read",
+      "params": {
+        "data": {},
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "其他",
+      "method": "jingdong.ads.dsp.rtbad.faced.trafficstrategy.getStrategyList",
+      "desc": "站外广告-查询计划/单元投放范围信息",
+      "kind": "read",
+      "params": {
+        "data": {},
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "出价建议",
+      "method": "jingdong.ads.dsp.rtbad.faced.bidding.getBidSuggest",
+      "desc": "获取出价建议服务",
+      "kind": "read",
+      "params": {
+        "data": {
+          "campaignId": "<计划ID>",
+          "adGroupId": "<单元ID>"
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "创意(material)",
+      "method": "jingdong.ads.dsp.rtb.kuaiche.material.openapi.findMaterialById",
+      "desc": "创意详情(快车)",
+      "kind": "read",
+      "params": {
+        "data": {
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "创意(material)",
+      "method": "jingdong.ads.dsp.rtb.kuaiche.material.openapi.getMaterialList",
+      "desc": "创意列表(快车)",
+      "kind": "read",
+      "params": {
+        "data": {
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "创意(material)",
+      "method": "jingdong.ads.dsp.rtb.kuaiche.material.openapi.getMaterialResource",
+      "desc": "可创建创意的产品线",
+      "kind": "read",
+      "params": {
+        "data": {
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "创意素材",
+      "method": "jingdong.ads.dsp.common.openapi.imageUpload",
+      "desc": "广告主图片上传，适用于各业务线",
+      "kind": "read",
+      "params": {
+        "data": {
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "创意素材",
+      "method": "jingdong.ads.dsp.material.openapi.findMaterialById",
+      "desc": "根据创意id查询创意详情",
+      "kind": "read",
+      "params": {
+        "data": {
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "创意素材",
+      "method": "jingdong.ads.dsp.material.openapi.getMaterialList",
+      "desc": "创意库获取创意列表",
+      "kind": "read",
+      "params": {
+        "data": {
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "创意素材",
+      "method": "jingdong.ads.dsp.material.openapi.getMaterialResource",
+      "desc": "获取创意库支持创建的产品线信息",
+      "kind": "read",
+      "params": {
+        "data": {
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "创意素材",
+      "method": "jingdong.ads.dsp.rtbad.faced.materialquery.queryAdGroupPosPackagePageByParam",
+      "desc": "查询单元所绑定流量包列表",
+      "kind": "read",
+      "params": {
+        "data": {
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "创意素材",
+      "method": "jingdong.ads.dsp.rtbad.faced.materialquery.queryAdPageByParam",
+      "desc": "查询投放创意列表",
+      "kind": "read",
+      "params": {
+        "data": {
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "创意素材",
+      "method": "jingdong.ads.dsp.rtbad.faced.materialquery.queryDeliveryPageByParam",
+      "desc": "查询投放商品定向数据",
+      "kind": "read",
+      "params": {
+        "data": {
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "创意素材",
+      "method": "jingdong.ads.dsp.rtbad.faced.materialquery.queryKeywordPageByParam",
+      "desc": "查询投放关键词列表",
+      "kind": "read",
+      "params": {
+        "data": {
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "创意素材",
+      "method": "jingdong.ads.dsp.rtbad.faced.materialquery.queryRecommendCidList",
+      "desc": "商品定向推荐类目服务",
+      "kind": "read",
+      "params": {
+        "data": {
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "创意素材",
+      "method": "jingdong.ads.dsp.rtbad.faced.materialquery.queryRecommendShopList",
+      "desc": "商品定向推荐店铺服务",
+      "kind": "read",
+      "params": {
+        "data": {
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "创意素材",
+      "method": "jingdong.ads.dsp.rtbad.faced.trafficstrategy.getDeliverySpecMaterialElements",
+      "desc": "站外广告-查询创意投放规格创建详情",
+      "kind": "read",
+      "params": {
+        "data": {
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "单元管理",
+      "method": "jingdong.ads.dsp.rtb.adgroup.queryBidSuggest",
+      "desc": "获取搜索推荐单元出价建议",
+      "kind": "read",
+      "params": {
+        "data": {
+          "campaignId": "<计划ID>",
+          "adGroupId": "<单元ID>"
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "单元管理",
+      "method": "jingdong.ads.dsp.rtbad.faced.adgroup.getAdGroup",
+      "desc": "查看单元基本信息",
+      "kind": "read",
+      "params": {
+        "data": {
+          "campaignId": "<计划ID>",
+          "adGroupId": "<单元ID>"
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "品牌合约",
+      "method": "jingdong.ads.ibg.UniversalJosService.cpd.material",
+      "desc": "品牌合约-创意报表通用",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "品牌合约",
+      "method": "jingdong.ads.ibg.UniversalJosService.cpd.position",
+      "desc": "品牌合约-广告位报表通用",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "品牌合约",
+      "method": "jingdong.ads.ibg.UniversalJosService.cpd.positionForPG",
+      "desc": "品牌合约-广告位报表-定向接口",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "商品定向",
+      "method": "jingdong.ads.dsp.rtbad.faced.ad.deliverySpecList",
+      "desc": "站外广告-查询指定单元支持的投放规格",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "店铺",
+      "method": "jingdong.ads.dsp.rtb.shop.query",
+      "desc": "店铺查询",
+      "kind": "read",
+      "params": {
+        "data": {
+          "shopId": "<店铺ID>"
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "店铺",
+      "method": "jingdong.ads.dsp.rtb.shopkeyword.list",
+      "desc": "店铺关键词",
+      "kind": "read",
+      "params": {
+        "data": {
+          "shopId": "<店铺ID>"
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "快车",
+      "method": "jingdong.ads.dsp.rtb.kc.ad.list.v2",
+      "desc": "搜索快车创意管理列表",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "快车",
+      "method": "jingdong.ads.dsp.rtb.kc.deliveryList",
+      "desc": "搜索快车商品定向列表",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "快车",
+      "method": "jingdong.ads.dsp.rtb.keyword.list.v2",
+      "desc": "关键词结构（keywordId/匹配/出价）",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "runtime-proxy"
+    },
+    {
+      "module": "快车",
+      "method": "jingdong.ads.dsp.rtb.kuaiche.campaign.get.v2",
+      "desc": "查询京东快车计划基本信息",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "快车",
+      "method": "jingdong.ads.dsp.rtb.kuaiche.campaign.list.v2",
+      "desc": "查询京东搜索快车计划列表信息和数据",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "快车",
+      "method": "jingdong.ads.dsp.rtb.kuaiche.group.get.v2",
+      "desc": "获取搜索快车单元信息",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "快车",
+      "method": "jingdong.ads.dsp.rtb.kuaiche.group.list.v2",
+      "desc": "快车单元结构（预算/状态）",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "runtime-proxy"
+    },
+    {
+      "module": "快车",
+      "method": "jingdong.ads.dsp.rtb.kuaiche.jxcampaign.list",
+      "desc": "精选计划列表",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "快车",
+      "method": "jingdong.ads.dsp.rtb.kuaiche.jxgroup.list",
+      "desc": "精选单元列表",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "快车",
+      "method": "jingdong.ads.dsp.rtb.kuaiche.queryPriceSuggest",
+      "desc": "查询关键词或类目出价建议",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "快车创意",
+      "method": "jingdong.ads.dsp.rtb.kc.jxad.list",
+      "desc": "精选创意列表",
+      "kind": "read",
+      "params": {
+        "data": {
+          "campaignId": "<计划ID>",
+          "adGroupId": "<单元ID>"
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "推荐广告",
+      "method": "jingdong.ads.dsp.rtb.tp.adGroupList.v2",
+      "desc": "单元推广管理列表",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "推荐广告",
+      "method": "jingdong.ads.dsp.rtb.tp.adList.v2",
+      "desc": "创意推广管理列表",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "推荐广告",
+      "method": "jingdong.ads.dsp.rtb.tp.campaignList.v2",
+      "desc": "计划推广管理列表",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "推荐广告",
+      "method": "jingdong.ads.dsp.rtb.tp.deliveryList.v2",
+      "desc": "商品定向列表",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "推荐广告",
+      "method": "jingdong.ads.dsp.rtb.tp.getActivityInfo",
+      "desc": "获取活动信息",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "推荐广告",
+      "method": "jingdong.ads.dsp.rtb.tp.getAdGroup.v2",
+      "desc": "获取单元",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "推荐广告",
+      "method": "jingdong.ads.dsp.rtb.tp.getCampaign.v2",
+      "desc": "获取计划详情",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "推荐广告",
+      "method": "jingdong.ads.dsp.rtb.tp.posPackageList.v2",
+      "desc": "查询推广管理-流量包列表",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "操作日志",
+      "method": "jingdong.ads.dsp.rtbad.faced.log.queryPlatformLogByParam",
+      "desc": "查询操作日志服务",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "操作日志",
+      "method": "jingdong.ads.dsp.rtbad.faced.log.queryPlatformLogOptByParam",
+      "desc": "查询日志筛选项服务",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "智能投放",
+      "method": "jingdong.ads.ibg.HaitouJosService.normalBrandList",
+      "desc": "海投推广品类列表",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "智能投放",
+      "method": "jingdong.ads.ibg.HaitouJosService.normalCampaignList",
+      "desc": "全店推广场景-计划列表",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "智能投放",
+      "method": "jingdong.ads.ibg.HaitouJosService.normalItemUpdate",
+      "desc": "全店推广计划——批量修改多个品类PC/无线/推荐/搜索出价接口",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "智能投放",
+      "method": "jingdong.ads.ibg.HaitouJosService.normalUpdateBudget",
+      "desc": "修改单个计划日预算接口",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "智能投放",
+      "method": "jingdong.ads.ibg.HaitouJosService.normalUpdateTimerange",
+      "desc": "修改单个计划折扣时段接口",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "智能投放",
+      "method": "jingdong.growth.scenario.campaign.list",
+      "desc": "智能投放场景计划列表",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "站外全站",
+      "method": "jingdong.ads.dsp.rtbad.faced.zw.ad.tencent.get",
+      "desc": "站外腾讯广告",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "站外全站",
+      "method": "jingdong.ads.dsp.rtbad.faced.zw.adgroup.byteDance.get",
+      "desc": "站外字节单元",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "站外全站",
+      "method": "jingdong.ads.dsp.rtbad.faced.zw.adgroup.tencent.get",
+      "desc": "站外腾讯单元",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "站外全站",
+      "method": "jingdong.ads.dsp.rtbad.faced.zw.campaign.byteDance.get",
+      "desc": "站外字节计划",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "站外全站",
+      "method": "jingdong.ads.dsp.rtbad.faced.zw.campaign.get",
+      "desc": "站外计划",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "站外全站",
+      "method": "jingdong.ads.dsp.rtbad.faced.zw.campaign.tencent.get",
+      "desc": "站外腾讯计划",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "自定义报表",
+      "method": "jingdong.ads.ibg.UniversalJosService.custom.query.v1",
+      "desc": "自定义报表(全渠道业务线报表)",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "自定义报表",
+      "method": "jingdong.ads.ibg.UniversalJosService.custom.query.v2",
+      "desc": "自定义报表(全渠道业务线报表)",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "行业大盘",
+      "method": "jingdong.ads.ibg.UniversalJosService.industry.compete.area",
+      "desc": "竞争分析-地域对比",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "industryId": "<行业ID>",
+          "categoryId": "<类目ID>",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "行业大盘",
+      "method": "jingdong.ads.ibg.UniversalJosService.industry.compete.getIndustryBrands",
+      "desc": "行业大盘-获取竞争品牌",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "industryId": "<行业ID>",
+          "categoryId": "<类目ID>",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "行业大盘",
+      "method": "jingdong.ads.ibg.UniversalJosService.industry.compete.getSelfBrands",
+      "desc": "行业大盘-获取自身品牌",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "industryId": "<行业ID>",
+          "categoryId": "<类目ID>",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "行业大盘",
+      "method": "jingdong.ads.ibg.UniversalJosService.industry.compete.whole",
+      "desc": "竞争分析-整体分析",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "industryId": "<行业ID>",
+          "categoryId": "<类目ID>",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "行业大盘",
+      "method": "jingdong.ads.ibg.UniversalJosService.industry.industry.brands",
+      "desc": "行业大盘-品牌流量榜单",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "industryId": "<行业ID>",
+          "categoryId": "<类目ID>",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "行业大盘",
+      "method": "jingdong.ads.ibg.UniversalJosService.industry.industry.keyword",
+      "desc": "行业大盘-关键词榜单",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "industryId": "<行业ID>",
+          "categoryId": "<类目ID>",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "行业大盘",
+      "method": "jingdong.ads.ibg.UniversalJosService.industry.industry.searchWord",
+      "desc": "行业大盘-搜索词榜单",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "industryId": "<行业ID>",
+          "categoryId": "<类目ID>",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "行业大盘",
+      "method": "jingdong.ads.ibg.UniversalJosService.industry.industry.whole",
+      "desc": "行业大盘-获取行业看板数据",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "industryId": "<行业ID>",
+          "categoryId": "<类目ID>",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "行业大盘",
+      "method": "jingdong.ads.ibg.UniversalJosService.industry.selfCategoryList",
+      "desc": "行业大盘-获取支持的类目范围",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "industryId": "<行业ID>",
+          "categoryId": "<类目ID>",
+          "page": 1,
+          "pageSize": 50
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "计划管理",
+      "method": "jingdong.ads.dsp.rtb.ht.listCampaignsByPin",
+      "desc": "查询计划列表,即将下线",
+      "kind": "read",
+      "params": {
+        "data": {
+          "campaignId": "<计划ID>"
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "计划管理",
+      "method": "jingdong.ads.dsp.rtbad.faced.campaign.queryCampaignInfo",
+      "desc": "查询投放计划详情",
+      "kind": "read",
+      "params": {
+        "data": {
+          "campaignId": "<计划ID>"
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "订单明细",
+      "method": "jingdong.ads.ibg.UniversalJosService.order.query",
+      "desc": "报表通用API-订单维度",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "财务",
+      "method": "jingdong.financeopenapi.account.allbalance.get",
+      "desc": "账户总余额(现金/红包/返佣/冻结)",
+      "kind": "read",
+      "params": {
+        "data": {
+          "day": "${end}"
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "财务",
+      "method": "jingdong.financeopenapi.account.awardassign.list",
+      "desc": "奖励分配明细",
+      "kind": "read",
+      "params": {
+        "data": {
+          "day": "${end}"
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "财务",
+      "method": "jingdong.financeopenapi.account.awardrecharge.list",
+      "desc": "奖励充值明细",
+      "kind": "read",
+      "params": {
+        "data": {
+          "day": "${end}"
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "财务",
+      "method": "jingdong.financeopenapi.account.cashassign.list",
+      "desc": "现金分配明细",
+      "kind": "read",
+      "params": {
+        "data": {
+          "day": "${end}"
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "财务",
+      "method": "jingdong.financeopenapi.account.cashrecharge.list",
+      "desc": "现金充值明细",
+      "kind": "read",
+      "params": {
+        "data": {
+          "day": "${end}"
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "财务",
+      "method": "jingdong.financeopenapi.account.commissionrecharge.list",
+      "desc": "佣金充值明细",
+      "kind": "read",
+      "params": {
+        "data": {
+          "day": "${end}"
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "财务",
+      "method": "jingdong.financeopenapi.account.vms.list",
+      "desc": "VMS账户列表",
+      "kind": "read",
+      "params": {
+        "data": {
+          "day": "${end}"
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "财务",
+      "method": "jingdong.financeopenapi.subaccount.allbalance.get",
+      "desc": "子账户余额",
+      "kind": "read",
+      "params": {
+        "data": {
+          "day": "${end}"
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "财务",
+      "method": "jingdong.financeopenapi.subaccount.daycost.get",
+      "desc": "子账户日消耗",
+      "kind": "read",
+      "params": {
+        "data": {
+          "day": "${end}"
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "财务",
+      "method": "jingdong.financeopenapi.subaccount.freeze.list",
+      "desc": "子账户冻结明细",
+      "kind": "read",
+      "params": {
+        "data": {
+          "day": "${end}"
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "财务",
+      "method": "jingdong.financeopenapi.subproduct.brandbalance.get",
+      "desc": "品牌余额",
+      "kind": "read",
+      "params": {
+        "data": {
+          "day": "${end}"
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "财务",
+      "method": "jingdong.financeopenapi.subproduct.jrwbalance.get",
+      "desc": "金融余额",
+      "kind": "read",
+      "params": {
+        "data": {
+          "day": "${end}"
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "财务",
+      "method": "jingdong.financeopenapi.subproduct.jtkbalance.get",
+      "desc": "京挑客余额",
+      "kind": "read",
+      "params": {
+        "data": {
+          "day": "${end}"
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "财务",
+      "method": "jingdong.financeopenapi.subproduct.media.account.list",
+      "desc": "媒体账户列表",
+      "kind": "read",
+      "params": {
+        "data": {
+          "day": "${end}"
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "财务",
+      "method": "jingdong.financeopenapi.subproduct.ztbalance.get",
+      "desc": "京准通余额",
+      "kind": "read",
+      "params": {
+        "data": {
+          "day": "${end}"
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "追踪",
+      "method": "jingdong.ads.dsp.trace.get",
+      "desc": "追踪查询",
+      "kind": "read",
+      "params": {
+        "data": {},
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "通用报表",
+      "method": "jingdong.ads.ibg.UniversalJosService.agentActivity.v1",
+      "desc": "报表通用API - 联合活动 - 代理 - 活动报表",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "通用报表",
+      "method": "jingdong.ads.ibg.UniversalJosService.agentDetail.v1",
+      "desc": "报表通用API - 联合活动 - 代理 - 明细报表",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "通用报表",
+      "method": "jingdong.ads.ibg.UniversalJosService.brandcategory.query",
+      "desc": "品牌类目查询",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "通用报表",
+      "method": "jingdong.ads.ibg.UniversalJosService.coupon.query",
+      "desc": "优惠券查询",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "通用报表",
+      "method": "jingdong.ads.ibg.UniversalJosService.download",
+      "desc": "报表异步下载",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "通用报表",
+      "method": "jingdong.ads.ibg.UniversalJosService.industry.keyword.trend",
+      "desc": "行业关键词趋势",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "通用报表",
+      "method": "jingdong.ads.ibg.UniversalJosService.keyword.query",
+      "desc": "关键词报表",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "通用报表",
+      "method": "jingdong.ads.ibg.UniversalJosService.kuaiche.account.query",
+      "desc": "快车账户报表",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "通用报表",
+      "method": "jingdong.ads.ibg.UniversalJosService.location.query",
+      "desc": "地域报表",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "通用报表",
+      "method": "jingdong.ads.ibg.UniversalJosService.media.query",
+      "desc": "媒体报表",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "通用报表",
+      "method": "jingdong.ads.ibg.UniversalJosService.package.query",
+      "desc": "打包/组合报表",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "通用报表",
+      "method": "jingdong.ads.ibg.UniversalJosService.searchWord.query",
+      "desc": "报表通用API - 搜索词报表",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "通用报表",
+      "method": "jingdong.ads.ibg.UniversalJosService.skuDelivery.query",
+      "desc": "SKU投放报表",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "通用报表",
+      "method": "jingdong.ads.ibg.UniversalJosService.trend.query",
+      "desc": "趋势查询",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "通用报表",
+      "method": "jingdong.ads.ibg.UniversalJosService.zwgg.account.query",
+      "desc": "站外广告账户报表",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "通用报表",
+      "method": "jingdong.ads.ibg.UniversalJosService.zwgg.effect.query",
+      "desc": "站外广告效果报表",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}",
+          "page": 1,
+          "pageSize": 100
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    },
+    {
+      "module": "门店报表",
+      "method": "jingdong.ads.ibg.UniversalJosService.store.query.v2",
+      "desc": "报表通用API-门店效果报表",
+      "kind": "read",
+      "params": {
+        "data": {
+          "startDay": "${start}",
+          "endDay": "${end}"
+        },
+        "system": {
+          "authType": "0"
+        }
+      },
+      "source": "legacy-registry"
+    }
+  ]
+}

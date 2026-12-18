@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>京东自动化看板 · 一期（只读）</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<!-- ======================= 顶栏 ======================= -->
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">JD</div>
+    <div class="brand-text">
+      <h1>京东自动化看板
+        <span class="tag tag-ro">一期 · 只读</span>
+        <span class="tag tag-mock" id="dataTag" title="数据源加载中">数据加载中</span>
+      </h1>
+      <p class="sub">采集 → 周报生成 → 看板展示 ｜ 数据来自 jzt-pipeline 只读接口</p>
+    </div>
+  </div>
+
+  <div class="topbar-right">
+    <div class="caliber">
+      <span class="caliber-label">统计口径</span>
+      <strong id="rangeText">—</strong>
+      <span class="caliber-note">当月 1 日 ~ 报告日前一天（T-1）累计</span>
+    </div>
+    <label class="field">
+      <span>报告日</span>
+      <select id="asOfSelect"></select>
+    </label>
+    <label class="switch" title="同比基线复用历史周报的同区间数据（区间整体前移 7 天）">
+      <input type="checkbox" id="compareToggle" checked>
+      <span class="switch-track"></span>
+      <span class="switch-text">对比上周报同期</span>
+    </label>
+    <button class="btn ghost" id="openBrief">评审说明</button>
+  </div>
+</header>
+
+<!-- ======================= 状态条（新鲜度 / 数据质量摘要） ======================= -->
+<div class="statusbar">
+  <div class="sb-item">
+    <span class="sb-dot ok"></span>最后同步 <strong id="sbSync">—</strong>
+  </div>
+  <div class="sb-item">采集任务 <strong id="sbJobs">—</strong></div>
+  <div class="sb-item">数据完整度 <strong id="sbComplete">—</strong></div>
+  <div class="sb-item">时段 <strong id="sbRange">—</strong></div>
+  <div class="sb-item warn" id="sbCategoryWarn">
+    <span class="i-warn">!</span><span id="sbCategoryWarnText">商品 → 品类映射待补，品类区为 Mock</span>
+  </div>
+  <div class="sb-right">只读模式：不支持改数、改口径，仅查看与导出快照</div>
+</div>
+
+<main class="wrap">
+
+  <!-- ======================= 总览核心指标 ======================= -->
+  <section class="kpi-grid" id="kpiGrid" aria-label="总览核心指标"></section>
+  <p class="kpi-baseline" id="kpiBaseline"></p>
+
+  <!-- ======================= 趋势 + 消耗结构 ======================= -->
+  <section class="grid grid-2-1">
+    <article class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>消耗累计趋势</h2>
+          <p class="panel-sub">当月累计消耗（含渠道 + 品专），虚线为对比基线同期</p>
+        </div>
+        <button class="icon-btn" data-src="trend" title="查看口径与数据来源">口径</button>
+      </div>
+      <div class="chart" id="chartTrend"></div>
+      <div class="chart-foot" id="trendFoot"></div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>消耗结构</h2>
+          <p class="panel-sub">站内 / 站外 / 品专，品专单列不并入渠道</p>
+        </div>
+        <button class="icon-btn" data-src="mix" title="查看口径与数据来源">口径</button>
+      </div>
+      <div class="chart" id="chartMix" style="height:210px"></div>
+      <table class="mini-table" id="mixTable"></table>
+    </article>
+  </section>
+
+  <!-- ======================= 渠道 TOP5 / 品类 TOP5 ======================= -->
+  <section class="grid grid-2">
+    <article class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>渠道 TOP5 <span class="tag tag-dim" id="channelScopeTag">—</span></h2>
+          <p class="panel-sub" id="channelSub">按消耗降序，占比分母为渠道消耗合计（不含品专）</p>
+        </div>
+        <button class="icon-btn" data-src="channel" title="查看口径与数据来源">口径</button>
+      </div>
+      <table class="data-table" id="channelTable"></table>
+      <div class="panel-foot" id="channelFoot"></div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>品类 TOP5
+            <span class="tag tag-warn" id="categoryMockTag">Mock 映射 · 待补</span>
+          </h2>
+          <p class="panel-sub" id="categorySub">按消耗降序，占比分母为品类可归因消耗（未映射部分单列）</p>
+        </div>
+        <button class="icon-btn" data-src="category" title="查看口径与数据来源">口径</button>
+      </div>
+      <table class="data-table" id="categoryTable"></table>
+      <div class="panel-foot" id="categoryFoot"></div>
+    </article>
+  </section>
+
+  <!-- ======================= 品专专区 ======================= -->
+  <section class="panel" id="panelCpd">
+    <div class="panel-head">
+      <div>
+        <h2>品牌专区（品专）
+          <span class="tag tag-cpd">cpd.position · 单独统计</span>
+        </h2>
+        <p class="panel-sub">品专不参与渠道 / 品类排名，占比单独对大盘消耗计算</p>
+      </div>
+      <button class="icon-btn" data-src="cpd" title="查看口径与数据来源">口径</button>
+    </div>
+    <div class="stat-row" id="cpdStats"></div>
+    <div class="cpd-body">
+      <table class="data-table" id="cpdTable"></table>
+      <div class="chart" id="chartCpd" style="height:250px"></div>
+    </div>
+  </section>
+
+  <!-- ======================= 主推 / 新品 ======================= -->
+  <section class="grid grid-2">
+    <article class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>主推商品 <span class="tag tag-main">专项</span></h2>
+          <p class="panel-sub">主推池 SKU 的消耗 / ROI / CPC 与起量情况</p>
+        </div>
+        <button class="icon-btn" data-src="main" title="查看口径与数据来源">口径</button>
+      </div>
+      <div class="chips" id="mainChips"></div>
+      <table class="data-table compact" id="mainTable"></table>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>新品 <span class="tag tag-new">专项</span></h2>
+          <p class="panel-sub">上架 45 天内 SKU，按孵化状态跟踪</p>
+        </div>
+        <button class="icon-btn" data-src="new" title="查看口径与数据来源">口径</button>
+      </div>
+      <div class="chips" id="newChips"></div>
+      <table class="data-table compact" id="newTable"></table>
+    </article>
+  </section>
+
+  <!-- ======================= 采集状态与数据质量 ======================= -->
+  <section class="panel" id="panelQuality">
+    <div class="panel-head">
+      <div>
+        <h2>采集状态与数据质量</h2>
+        <p class="panel-sub">渠道 / 品专采集任务 + 质量校验规则；异常项需在生成报告前确认</p>
+      </div>
+      <div class="head-actions">
+        <span class="muted-sm" id="qualitySync">—</span>
+        <button class="btn small" id="refreshStatus">刷新状态</button>
+      </div>
+    </div>
+    <div class="quality-body">
+      <div class="quality-left">
+        <div class="subhead">渠道采集任务 <span class="muted-sm" id="jobSummary"></span></div>
+        <div class="scroll-box">
+          <table class="data-table compact" id="statusTable"></table>
+        </div>
+      </div>
+      <div class="quality-right">
+        <div class="subhead">质量校验</div>
+        <ul class="rule-list" id="ruleList"></ul>
+        <div class="callout" id="missingBox"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= 日报 / 周报入口 ======================= -->
+  <section class="panel" id="panelReports">
+    <div class="panel-head">
+      <div>
+        <h2>日报 / 周报产出入口</h2>
+        <p class="panel-sub">报告口径与看板一致（当月 1 日 ~ 报告日前一天），一期只读，仅查看 / 导出历史快照</p>
+      </div>
+      <span class="tag tag-ro">只读：生成能力在二期开放</span>
+    </div>
+
+    <div class="report-entry">
+      <div class="entry-card">
+        <div class="entry-icon">日</div>
+        <div class="entry-main">
+          <h3>今日日报</h3>
+          <p>截至 <strong id="dailyRange">—</strong>，含渠道 TOP5、品类 TOP5（待补映射）、品专、主推 / 新品</p>
+        </div>
+        <button class="btn primary" data-report="daily">生成 / 查看日报</button>
+      </div>
+      <div class="entry-card">
+        <div class="entry-icon alt">周</div>
+        <div class="entry-main">
+          <h3>本周周报</h3>
+          <p>截至 <strong id="weeklyRange">—</strong>，复用上周报同区间做同比，导出 PPT / Excel</p>
+        </div>
+        <button class="btn primary" data-report="weekly">生成 / 查看周报</button>
+      </div>
+    </div>
+
+    <div class="subhead" style="margin-top:18px">历史报告</div>
+    <table class="data-table" id="reportTable"></table>
+  </section>
+
+  <footer class="page-foot">
+    <span>京东自动化看板 · 一期只读 ｜ 数据口径：当月 1 日 ~ 报告日前一天累计 ｜ 渠道 / 品类各展示消耗 TOP5 ｜ 品专单独成区</span>
+    <span>数据由 jzt-pipeline 采集层写入 SQLite，页面仅通过只读接口读取；当前为 mock 采集数据</span>
+  </footer>
+</main>
+
+<!-- ======================= 抽屉（下钻） ======================= -->
+<div class="backdrop" id="backdrop"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <div>
+      <h3 id="drawerTitle">—</h3>
+      <p id="drawerSub" class="muted-sm">—</p>
+    </div>
+    <button class="close-btn" id="drawerClose" aria-label="关闭">×</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+
+<!-- ======================= 弹窗（口径 / 说明） ======================= -->
+<div class="modal-mask" id="modalMask">
+  <div class="modal" id="modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3 id="modalTitle">—</h3>
+      <button class="close-btn" id="modalClose" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot" id="modalFoot"></div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script src="assets/echarts.min.js"></script>
+<script src="assets/api.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

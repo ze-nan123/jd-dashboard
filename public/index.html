@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>京准通 · 京东自动化看板（旧版批 1）</title>
+<link rel="stylesheet" href="/legacy/legacy.css?v=__BUILD__">
+<style>
+  .legacy-page-head { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:16px; flex-wrap:wrap; }
+  .legacy-page-head h2 { font-size:20px; margin:0 0 4px; }
+  .legacy-page-head p { color:var(--text-secondary); font-size:13px; margin:0; }
+  .legacy-toolbar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+  .legacy-toolbar label { font-size:12px; color:var(--text-secondary); display:flex; align-items:center; gap:4px; }
+  .legacy-muted { color:var(--text-secondary); font-size:12px; }
+  .legacy-empty { margin:0; }
+  .legacy-empty h3 { margin:0 0 8px; font-size:16px; color:var(--text); }
+  .legacy-empty p { margin:0; line-height:1.8; }
+  .legacy-chip { display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:999px; background:var(--jd-red-bg); color:var(--jd-red); font-size:11px; }
+  .legacy-chip.gray { background:var(--bg-tertiary); color:var(--text-secondary); }
+  .legacy-table-wrap { overflow:auto; }
+  .legacy-split { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; }
+  @media (max-width:1100px) { .legacy-split { grid-template-columns:1fr; } }
+  .legacy-modal-close { border:0; background:transparent; cursor:pointer; font-size:18px; color:var(--text-secondary); }
+  .legacy-kpi-note { font-size:11px; color:var(--text-light); }
+  .legacy-loading { padding:36px 20px; text-align:center; color:var(--text-secondary); }
+  .legacy-pager { display:flex; align-items:center; gap:8px; justify-content:flex-end; padding:12px 0 0; }
+  .legacy-pager button { min-width:32px; }
+  .legacy-breadcrumb-sep { margin:0 6px; color:var(--text-light); }
+  .legacy-sidebar-sub { padding-left: 18px; }
+  .legacy-sidebar-sub .nav-item { padding-left: 26px; font-size:12px; }
+  .legacy-badge-real { color:var(--success); font-size:11px; }
+  .legacy-badge-empty { color:var(--text-light); font-size:11px; }
+  /* 批 3：自动调整中心 */
+  .auto-subnav { position:sticky; top:0; z-index:5; display:flex; gap:6px; flex-wrap:wrap; padding:8px; margin-bottom:16px; background:var(--card); border:1px solid var(--border); border-radius:10px; box-shadow:0 1px 3px rgba(0,0,0,0.04); }
+  .auto-subnav a { padding:6px 12px; border-radius:999px; font-size:12px; color:var(--text-secondary); cursor:pointer; border:1px solid transparent; }
+  .auto-subnav a:hover { color:var(--jd-red); background:var(--jd-red-bg); border-color:#ffd6d6; }
+  .auto-section { scroll-margin-top:70px; margin-bottom:18px; }
+  .auto-section > .panel:last-child { margin-bottom:0; }
+  .auto-table td { vertical-align:top; }
+  .auto-table tbody tr:hover td { background:#fffafa; }
+  .auto-note { margin-bottom:10px; padding:8px 12px; border-radius:6px; background:#fff7e6; border:1px solid #ffe7ba; color:#ad6800; font-size:12px; line-height:1.8; }
+  .auto-bar-row { margin-bottom:12px; }
+  .auto-bar-label { display:flex; justify-content:space-between; font-size:12px; color:var(--text-secondary); margin-bottom:5px; }
+  .auto-bar-label b { color:var(--text); font-weight:600; }
+  .auto-bar { height:8px; border-radius:999px; background:#f0f1f3; overflow:hidden; }
+  .auto-bar-fill { height:100%; border-radius:999px; background:linear-gradient(90deg,#7cb2ff,#3075ff); transition:width .3s ease; }
+  .auto-bar-fill.is-warn { background:linear-gradient(90deg,#ffd591,#fa8c16); }
+  .auto-bar-fill.is-danger { background:linear-gradient(90deg,#ffa39e,#cf1322); }
+  .auto-subnav + .stat-row { margin-top:2px; }
+  @media (max-width:800px) { .auto-subnav { position:static; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">京</div>
+      <div class="logo-text">京准通</div>
+    </div>
+    <nav class="sidebar-nav" id="sidebarNav"></nav>
+    <div class="sidebar-footer">
+      <span class="dot" id="sysStatusDot"></span><span id="sysStatusText">真实数据 · 写回默认关</span>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+  <div class="main">
+    <header class="header">
+      <button class="hamburger" onclick="toggleSidebar()" aria-label="切换菜单">☰</button>
+      <div class="breadcrumb" id="breadcrumb">首页</div>
+      <div class="header-actions">
+        <span class="legacy-muted" id="verBadge" title="正在读取版本…" style="cursor:help;">v? · 构建中</span>
+        <div class="api-indicator" id="apiIndicator" title="只读数据源">
+          <span class="api-dot" id="apiDot"></span>
+          <span id="apiStatusText">真实数据 · 写回默认关</span>
+        </div>
+        <label class="legacy-muted" for="reportDate">报告日</label>
+        <select class="search-input" id="reportDate" style="width:132px;" onchange="setReportDate(this.value)"></select>
+        <div class="acct-info">
+          <div class="avatar">商</div>
+          <span id="acctName">京东广告账户</span>
+        </div>
+      </div>
+    </header>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal modal-wide" id="modalBox" role="dialog" aria-modal="true"></div>
+</div>
+<div class="legacy-muted" id="buildFooter" style="position:fixed;right:10px;bottom:6px;font-size:11px;opacity:.75;z-index:20;pointer-events:none;"></div>
+<script src="/assets/echarts.min.js?v=__BUILD__"></script>
+<script src="/legacy/app.js?v=__BUILD__"></script>
+<script>
+(function () {
+  var badge = document.getElementById('verBadge');
+  var footer = document.getElementById('buildFooter');
+  fetch('/api/version').then(function (r) { return r.json(); }).then(function (v) {
+    badge.textContent = v.version + ' · ' + v.buildTime;
+    badge.title = [v.name, '构建序号：' + v.buildId, '数据库：' + v.dbPath,
+      '数据区间：' + (v.dataRange && v.dataRange.start ? v.dataRange.start + '~' + v.dataRange.end : '无数据'),
+      '报告日：' + (v.asOf || '未知')].join('\n');
+    footer.textContent = '数据区间 ' + (v.dataRange && v.dataRange.start ? v.dataRange.start + '~' + v.dataRange.end : '无') +
+      ' · 报告日 ' + (v.asOf || '未知') + ' · 库 ' + v.dbPath;
+  }).catch(function () {
+    badge.textContent = '未知版本';
+    badge.title = '未能读取 /api/version';
+    footer.textContent = '版本与数据区间未知';
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+node_modules/
+data/*.db
+data/*.db-shm
+data/*.db-wal
+.DS_Store
+
+# 打包产物与恢复备份不入库
+*.zip
+.backup-v1.0.0/
+.attachments/
+runtime/node.exe
