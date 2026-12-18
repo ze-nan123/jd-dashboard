@@ -1,7 +1,7 @@
 {
-  "version": "1.7.3",
-  "url": "https://api.github.com/repos/ze-nan123/jd-dashboard/releases/assets/900489590",
-  "sha256": "520afd6fd16c2eddf9d9e5adf12fa44787738045e1a88ae86d5ae878864bdf4d",
-  "notes": "v1.7.3：修正 GitHub 模式安装器误报 feedUrl 为空；安装提示与桌面说明改为 GitHub/feed 双模式；公开仓库默认匿名，token 留空不发送 Authorization，私有仓库需填 token。",
-  "publishedAt": "2026-12-18T18:08:15+08:00"
+  "version": "1.7.4",
+  "url": "https://api.github.com/repos/ze-nan123/jd-dashboard/releases/assets/900519030",
+  "sha256": "1680b8d486c33f2453bf9c30b7e2c458fc0fd84ae885ad172957c04923506d42",
+  "notes": "v1.7.4：启动器端口版本不一致时自动重启；updater 修正 installDir 与实际安装目录不一致；新增 修复看板.bat 一键诊断并修复旧进程占用。更新包不含 data 与 config。",
+  "publishedAt": "2026-12-18T18:16:45+08:00"
 }
