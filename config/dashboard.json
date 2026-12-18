@@ -1,6 +1,7 @@
 {
   "port": 8787,
   "accountKey": "default",
+  "updateFeedUrl": "",
   "asOfOptions": [
     { "date": "2026-12-16", "label": "报告日" },
     { "date": "2026-12-15", "label": "历史日" },

@@ -161,6 +161,158 @@ function New-Shortcut {
   }
 }
 
+function Normalize-Version {
+  param([string]$Value)
+  if (-not $Value) { return '' }
+  return ($Value.Trim() -replace '^[vV]', '')
+}
+
+function Compare-Version {
+  param([string]$A, [string]$B)
+  $na = Normalize-Version $A
+  $nb = Normalize-Version $B
+  try { return ([version]$na).CompareTo([version]$nb) } catch { if ($na -eq $nb) { return 0 } else { return 1 } }
+}
+
+function Get-LocalVersion {
+  param([string]$Dir)
+  $file = Join-Path $Dir 'VERSION.txt'
+  if (-not (Test-Path -LiteralPath $file)) { return '' }
+  $m = Select-String -LiteralPath $file -Pattern '(\d+\.\d+\.\d+)' | Select-Object -First 1
+  if ($m) { return $m.Matches[0].Groups[1].Value }
+  return ''
+}
+
+function Get-ApiVersion {
+  param([string]$BaseUrl)
+  try {
+    Add-Type -AssemblyName System.Net.Http | Out-Null
+    $handler = New-Object System.Net.Http.HttpClientHandler
+    $handler.UseProxy = $false
+    $client = New-Object System.Net.Http.HttpClient($handler)
+    $client.Timeout = [TimeSpan]::FromSeconds(2)
+    try {
+      $text = $client.GetStringAsync($BaseUrl + '/api/version').Result
+      $obj = $text | ConvertFrom-Json
+      if ($obj -and $obj.version) { return (Normalize-Version $obj.version) }
+    } finally { $client.Dispose() }
+  } catch { }
+  return ''
+}
+
+function Get-PortOwners {
+  param([int]$Port)
+  $list = @()
+  $seen = @()
+  $netstat = Get-Command netstat -ErrorAction SilentlyContinue
+  if (-not $netstat) {
+    $ss = Get-Command ss -ErrorAction SilentlyContinue
+    if ($ss) {
+      $lines = & ss -ltnp ('sport = :' + $Port) 2>$null
+      foreach ($l in $lines) {
+        $m = [regex]::Match($l.ToString(), 'pid=(\d+)')
+        if (-not $m.Success) { continue }
+        $procId = [int]$m.Groups[1].Value
+        if ($procId -le 0 -or $seen -contains $procId) { continue }
+        $seen += $procId
+        $name = ''
+        $exe = ''
+        try {
+          $p = Get-Process -Id $procId -ErrorAction Stop
+          $name = $p.ProcessName
+          try { $exe = $p.Path } catch { }
+        } catch { }
+        try { $exe = [System.IO.File]::ResolveLinkTarget(('/proc/' + $procId + '/exe'), $false).FullName } catch { }
+        $list += [pscustomobject]@{ Pid = $procId; Name = $name; Path = $exe }
+      }
+    }
+    return $list
+  }
+  $lines = & netstat -ano 2>$null | Select-String (':' + $Port + '\s')
+  foreach ($l in $lines) {
+    $txt = $l.ToString().Trim()
+    if ($txt -notmatch 'LISTENING') { continue }
+    $parts = $txt -split '\s+'
+    $t = $parts[$parts.Length - 1]
+    if ($t -notmatch '^\d+$') { continue }
+    $procId = [int]$t
+    if ($procId -le 0 -or $seen -contains $procId) { continue }
+    $seen += $procId
+    $name = ''
+    $exe = ''
+    try {
+      $ci = Get-CimInstance Win32_Process -Filter ('ProcessId=' + $procId) -ErrorAction Stop
+      if ($ci) { $name = $ci.Name; $exe = $ci.ExecutablePath }
+    } catch { }
+    if (-not $name) {
+      $p = Get-Process -Id $procId -ErrorAction SilentlyContinue
+      if ($p) { $name = $p.ProcessName; try { $exe = $p.Path } catch { } }
+    }
+    $list += [pscustomobject]@{ Pid = $procId; Name = $name; Path = $exe }
+  }
+  return $list
+}
+
+function Stop-PortOwners {
+  param([int]$Port, $Owners)
+  $taskkill = Get-Command taskkill -ErrorAction SilentlyContinue
+  foreach ($o in $Owners) {
+    if ($taskkill) { & taskkill /PID $o.Pid /F 2>&1 | Out-Null }
+    else { try { Stop-Process -Id $o.Pid -Force -ErrorAction Stop } catch { } }
+    Write-Log ('已结束占用 ' + $Port + ' 的进程 ' + $o.Name + ' (PID ' + $o.Pid + ') 路径：' + $o.Path)
+  }
+  for ($i = 0; $i -lt 20; $i++) {
+    Start-Sleep -Milliseconds 400
+    if ((Get-PortOwners -Port $Port).Count -eq 0) { return $true }
+  }
+  return ((Get-PortOwners -Port $Port).Count -eq 0)
+}
+
+function Invoke-InstallSelfCheck {
+  param([string]$Dir, [int]$Port = 8787, [int]$TimeoutSec = 45)
+  $baseUrl = 'http://127.0.0.1:' + $Port
+  $owners = Get-PortOwners -Port $Port
+  if ($owners.Count -gt 0) {
+    if (-not (Stop-PortOwners -Port $Port -Owners $owners)) {
+      $detail = ($owners | ForEach-Object { $_.Name + ' (PID ' + $_.Pid + ') 路径：' + $_.Path }) -join '；'
+      throw ('自检前无法结束端口 ' + $Port + ' 的进程：' + $detail)
+    }
+  }
+  $node = Join-Path $Dir 'runtime\node.exe'
+  if (-not (Test-Path -LiteralPath $node)) {
+    $cmd = Get-Command node -ErrorAction SilentlyContinue
+    if ($cmd) { $node = $cmd.Source } else { throw ('自检失败：缺少 Node 运行时 ' + (Join-Path $Dir 'runtime\node.exe')) }
+  }
+  $logs = Join-Path $Dir 'logs'
+  New-Item -ItemType Directory -Path $logs -Force | Out-Null
+  $serverLog = Join-Path $logs 'server.log'
+  $serverJs = Join-Path $Dir 'server\server.js'
+  if ($IsWin) {
+    $args2 = '/c cd /d "' + $Dir + '" && "' + $node + '" "' + $serverJs + '" >> "' + $serverLog + '" 2>&1'
+    Start-Process -FilePath $env:ComSpec -ArgumentList $args2 -WindowStyle Hidden | Out-Null
+  } else {
+    Start-Process -FilePath $node -ArgumentList ('"' + $serverJs + '"') -WorkingDirectory $Dir -RedirectStandardOutput $serverLog -RedirectStandardError (Join-Path $logs 'server.err.log') | Out-Null
+  }
+  $runVer = ''
+  for ($i = 0; $i -lt $TimeoutSec; $i++) {
+    Start-Sleep -Seconds 1
+    $runVer = Get-ApiVersion -BaseUrl $baseUrl
+    if ($runVer) { break }
+  }
+  if (-not $runVer) {
+    throw ('自检失败：启动后 ' + $TimeoutSec + ' 秒内无法读取 ' + $baseUrl + '/api/version')
+  }
+  $localVer = Get-LocalVersion $Dir
+  if ((Compare-Version $runVer $localVer) -ne 0) {
+    $now = Get-PortOwners -Port $Port
+    $detail = ($now | ForEach-Object { $_.Name + ' (PID ' + $_.Pid + ') 路径：' + $_.Path }) -join '；'
+    throw ('自检失败：端口上运行的是 v' + $runVer + '，本机安装的是 v' + $localVer + '，版本不一致。监听进程：' + $detail)
+  }
+  Write-Log ('自检通过：端口 v' + $runVer + ' = 本机 v' + $localVer + '，服务已启动')
+  return $localVer
+}
+
+
 $IsWin = ($env:OS -eq 'Windows_NT')
 
 try {
@@ -212,9 +364,16 @@ try {
   Write-Log '关键文件校验通过：VERSION.txt / server\server.js / runtime\node.exe / data\jzt.db'
   Write-Log ('当前版本：' + $ver)
 
+  Write-Log '==== 安装后自检：启动服务并核对 /api/version ===='
+  $checked = Invoke-InstallSelfCheck -Dir $Dest
+  if ((Compare-Version $checked $ver) -ne 0) {
+    throw ('自检失败：VERSION.txt 为 v' + $ver + '，服务返回 v' + $checked)
+  }
+  $ver = $checked
+
   New-Shortcut -Dest $Dest
 
-  Write-Result -Status OK -Version $ver -Message 'ok'
+  Write-Result -Status OK -Version ('v' + $ver) -Message ('已生效：v' + $ver + '。无需解压重装，以后下载更新包后点桌面图标即可自动升级。')
   Write-Log '==== 安装结束 ===='
   exit 0
 } catch {

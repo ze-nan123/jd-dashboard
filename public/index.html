@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Cache-Control" content="no-store">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>京准通 · 京东自动化看板（旧版批 1）</title>
 <link rel="stylesheet" href="/legacy/legacy.css?v=__BUILD__">
 <style>
@@ -70,6 +72,7 @@
       <button class="hamburger" onclick="toggleSidebar()" aria-label="切换菜单">☰</button>
       <div class="breadcrumb" id="breadcrumb">首页</div>
       <div class="header-actions">
+        <button class="btn btn-default btn-sm" onclick="checkUpdate()" title="检查更新">检查更新</button>
         <span class="legacy-muted" id="verBadge" title="正在读取版本…" style="cursor:help;">v? · 构建中</span>
         <div class="api-indicator" id="apiIndicator" title="只读数据源">
           <span class="api-dot" id="apiDot"></span>

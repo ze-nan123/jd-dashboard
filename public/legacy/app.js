@@ -3900,6 +3900,47 @@ window.autoSort = autoSort;
 window.autoPage = autoPage;
 window.autoReset = autoReset;
 window.autoToggle = autoToggle;
+// ===================== v1.6.2：检查更新（只读展示，下载走浏览器默认目录） =====================
+async function checkUpdate() {
+  openModal('检查更新', '<div class="legacy-loading">正在检查更新…</div>');
+  let d;
+  try {
+    d = await api('/api/update/check');
+  } catch (e) {
+    openModal('检查更新', emptyBox('检查失败', esc(e.message || '无法访问更新源')));
+    return;
+  }
+  if (!d.configured) {
+    openModal('检查更新', emptyBox('未配置更新源',
+      '当前没有可用的更新源，无法检查新版本。<br><br>' +
+      '配置方式：环境变量 <code>JZT_UPDATE_FEED_URL</code>，或 <code>config/dashboard.json</code> 的 ' +
+      '<code>updateFeedUrl</code>，指向返回 JSON 的地址：<br>' +
+      '<code>{"version":"1.6.3","url":"https://example.com/jzt-update-v1.6.3.zip"}</code><br><br>' +
+      '未配置时不会展示任何模拟版本。'));
+    return;
+  }
+  if (d.hasUpdate) {
+    openModal('发现新版本 v' + esc(d.latest),
+      '<p>当前版本 <b>v' + esc(d.current) + '</b>，最新版本 <b>v' + esc(d.latest) + '</b>。</p>' +
+      (d.notes ? '<p class="legacy-muted">' + esc(d.notes) + '</p>' : '') +
+      '<p><a class="btn btn-primary" href="/api/update/download" onclick="updateDownloading(this)">点击下载</a></p>' +
+      '<p class="legacy-muted">下载到系统「下载」目录后，下次打开看板会自动应用并重启，无需解压重装。</p>');
+    return;
+  }
+  openModal('已是最新版本', '<p>当前版本 <b>v' + esc(d.current) + '</b>，更新源最新版本 <b>v' + esc(d.latest) + '</b>。</p>');
+}
+
+function updateDownloading(el) {
+  if (el) el.textContent = '已开始下载';
+  const tip = document.createElement('p');
+  tip.className = 'legacy-muted';
+  tip.textContent = '下载完成后，下次打开看板会自动应用新版本（data 会先备份）。';
+  if (el && el.parentNode) el.parentNode.appendChild(tip);
+}
+
+window.checkUpdate = checkUpdate;
+window.updateDownloading = updateDownloading;
+
 window.autoToggleAt = autoToggleAt;
 window.autoToggleAll = autoToggleAll;
 window.autoPreview = autoPreview;

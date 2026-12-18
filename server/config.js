@@ -54,6 +54,7 @@ function loadConfig(env) {
     port: envNum(e, 'DASH_PORT', raw.port || 8787),
     dbPath: e.DASH_DB_PATH || path.join(ROOT, 'data', 'jzt.db'),
     accountKey: e.DASH_ACCOUNT_KEY || raw.accountKey || 'default',
+    updateFeedUrl: e.JZT_UPDATE_FEED_URL || raw.updateFeedUrl || '',
     caliber: {
       categoryShareDenominator: denominator,
       baselineMode,

@@ -56,10 +56,10 @@ test('旧版路由：11 个一级导航、27 个 pageId、批 2/批 3 已实现�
   const p = legacyView.buildLegacyPages();
   assert.equal(p.topLevelNavCount, 11);
   assert.equal(p.pageIds.length, 27);
-  assert.deepEqual(p.implemented.slice().sort(), ['account', 'dc-account', 'dc-effect', 'dc-order', 'home',
+  assert.deepEqual(p.implemented.slice().sort(), ['account', 'dc-account', 'dc-effect', 'dc-insight', 'dc-order', 'home',
     'dmp', 'kc-campaign-normal', 'kc-campaign-theme', 'kc-content-live', 'kc-content-video',
     'kc-goods-crowd', 'kc-goods-keyword', 'kc-goods-newcust', 'kc-goods-newprod', 'kc-goods-shopall',
-    'kc-goods-smart', 'kc-shop-belt', 'kc-shop-top', 'kwords', 'sku', 'automation'].sort());
+    'kc-goods-smart', 'kc-shop-belt', 'kc-shop-top', 'kwords', 'sku', 'automation', 'zhanwai'].sort());
   assert.ok(!p.implemented.includes('kc-goods-jxt'), '京小通保持待接入空态');
   assert.ok(p.pageIds.includes('ai-tuner'));
   assert.ok(!p.pageIds.includes('quanzhan'));

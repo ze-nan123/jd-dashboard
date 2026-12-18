@@ -203,6 +203,154 @@ function openImageStream(url, headers, timeoutMs, onRes, onErr) {
   return () => { try { req.destroy(); } catch (e) { /* ignore */ } };
 }
 
+/** 通用 GET 流：支持 http/https；https 走 HTTPS_PROXY CONNECT 隧道，便于内网/代理环境检查更新 */
+function openGenericStream(url, headers, timeoutMs, onRes, onErr) {
+  let settled = false;
+  let req = null;
+  const fail = e => {
+    if (settled) return;
+    settled = true;
+    onErr(e);
+  };
+  const u = new URL(url);
+  if (u.protocol !== 'http:' && u.protocol !== 'https:') {
+    onErr(new Error('仅支持 http/https 地址'));
+    return () => {};
+  }
+  if (u.protocol === 'http:') {
+    req = http.request(u, { method: 'GET', headers, timeout: timeoutMs }, r => {
+      settled = true;
+      onRes(r, () => { try { req.destroy(); } catch (e) { /* ignore */ } });
+    });
+    req.on('timeout', () => { req.destroy(); fail(new Error('timeout')); });
+    req.on('error', fail);
+    req.end();
+    return () => { try { req.destroy(); } catch (e) { /* ignore */ } };
+  }
+  const proxy = process.env.HTTPS_PROXY || process.env.https_proxy
+    || process.env.HTTP_PROXY || process.env.http_proxy;
+  if (!proxy) {
+    req = https.request(u, { method: 'GET', headers, timeout: timeoutMs }, r => {
+      settled = true;
+      onRes(r, () => { try { req.destroy(); } catch (e) { /* ignore */ } });
+    });
+    req.on('timeout', () => { req.destroy(); fail(new Error('timeout')); });
+    req.on('error', fail);
+    req.end();
+    return () => { try { req.destroy(); } catch (e) { /* ignore */ } };
+  }
+  const p = new URL(proxy);
+  const cr = http.request({
+    host: p.hostname, port: p.port || 80, method: 'CONNECT',
+    path: u.hostname + ':443', headers: { Host: u.hostname + ':443' },
+    timeout: timeoutMs
+  });
+  cr.on('connect', (r, socket) => {
+    if (r.statusCode !== 200) { socket.destroy(); return fail(new Error('proxy ' + r.statusCode)); }
+    req = https.request({
+      host: u.hostname, port: 443, path: u.pathname + u.search,
+      method: 'GET', headers, socket, agent: false, timeout: timeoutMs
+    });
+    req.on('response', r2 => {
+      settled = true;
+      onRes(r2, () => { try { req.destroy(); } catch (e) { /* ignore */ } });
+    });
+    req.on('timeout', () => { req.destroy(); fail(new Error('timeout')); });
+    req.on('error', fail);
+    req.end();
+  });
+  cr.on('timeout', () => { cr.destroy(); fail(new Error('proxy timeout')); });
+  cr.on('error', fail);
+  cr.end();
+  return () => { try { if (req) req.destroy(); } catch (e) { /* ignore */ } try { cr.destroy(); } catch (e) { /* ignore */ } };
+}
+
+function fetchUrlBuffer(url, opts) {
+  const o = opts || {};
+  const timeoutMs = o.timeoutMs || 8000;
+  const maxBytes = o.maxBytes || 20 * 1024 * 1024;
+  const redirects = o.redirects === undefined ? 3 : o.redirects;
+  return new Promise((resolve, reject) => {
+    let done = false;
+    const finish = (err, buf) => {
+      if (done) return;
+      done = true;
+      if (err) reject(err); else resolve(buf);
+    };
+    const headers = Object.assign({ 'User-Agent': 'JztDashboard-Updater/1.0' }, o.headers || {});
+    openGenericStream(url, headers, timeoutMs, (res, kill) => {
+      if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && redirects > 0) {
+        res.resume();
+        const next = new URL(res.headers.location, url).toString();
+        return fetchUrlBuffer(next, Object.assign({}, o, { redirects: redirects - 1 })).then(
+          b => finish(null, b), e => finish(e)
+        );
+      }
+      if (res.statusCode !== 200) { res.resume(); return finish(new Error('HTTP ' + res.statusCode)); }
+      const chunks = [];
+      let size = 0;
+      res.on('data', c => {
+        size += c.length;
+        if (size > maxBytes) { kill(); finish(new Error('内容超过 ' + Math.round(maxBytes / 1024) + 'KB 上限')); return; }
+        chunks.push(c);
+      });
+      res.on('end', () => finish(null, Buffer.concat(chunks)));
+      res.on('error', e => finish(e));
+    }, e => finish(e));
+  });
+}
+
+function normalizeVersion(v) {
+  return String(v || '').trim().replace(/^v/i, '');
+}
+
+function compareVersion(a, b) {
+  const pa = normalizeVersion(a).split(/[.-]/).map(x => parseInt(x, 10) || 0);
+  const pb = normalizeVersion(b).split(/[.-]/).map(x => parseInt(x, 10) || 0);
+  const len = Math.max(pa.length, pb.length);
+  for (let i = 0; i < len; i++) {
+    const x = pa[i] || 0;
+    const y = pb[i] || 0;
+    if (x > y) return 1;
+    if (x < y) return -1;
+  }
+  return 0;
+}
+
+/** 读取更新源；未配置时明确返回 configured=false，不构造假数据 */
+async function getUpdateFeed() {
+  const feedUrl = String(cfg.updateFeedUrl || process.env.JZT_UPDATE_FEED_URL || '').trim();
+  const current = normalizeVersion(VERSION);
+  if (!feedUrl) {
+    return {
+      configured: false,
+      current,
+      message: '未配置更新源：请设置环境变量 JZT_UPDATE_FEED_URL，或在 config/dashboard.json 写入 updateFeedUrl。'
+    };
+  }
+  const feedHost = new URL(feedUrl).host;
+  const buf = await fetchUrlBuffer(feedUrl, { timeoutMs: 8000, maxBytes: 1024 * 1024 });
+  let raw;
+  try { raw = JSON.parse(buf.toString('utf8')); } catch (e) { throw new Error('更新源不是合法 JSON'); }
+  const latest = raw.latest && typeof raw.latest === 'object' ? raw.latest : raw;
+  const version = normalizeVersion(latest.version || latest.tag || raw.version);
+  const downloadUrl = String(latest.url || latest.downloadUrl || raw.url || '').trim();
+  if (!version || !downloadUrl) throw new Error('更新源缺少 version 或 url');
+  let dlHost;
+  try { dlHost = new URL(downloadUrl).host; } catch (e) { throw new Error('下载地址非法'); }
+  if (dlHost !== feedHost) throw new Error('下载地址必须与更新源同域（' + feedHost + '）');
+  return {
+    configured: true,
+    current,
+    feedUrl,
+    latest: version,
+    downloadUrl,
+    notes: latest.notes || raw.notes || '',
+    publishedAt: latest.publishedAt || raw.publishedAt || null,
+    hasUpdate: compareVersion(version, current) > 0
+  };
+}
+
 /** 图片代理：只允许京东图片域名；失败一律返回 200 占位图，避免前端 404 与控制台报错 */
 function serveImage(req, res, src, method) {
   const sendPlaceholder = () => {
@@ -348,6 +496,8 @@ function buildMeta() {
       'POST /api/write/guarded（四层开关，默认全关）',
       'POST /api/legacy/automation/suggestion-state（仅本地建议状态，不写京东）',
       'GET /api/img?src=jfs/...（京东图片代理，失败返回占位图）',
+      'GET /api/update/check（更新源检查；未配置时 configured=false）',
+      'GET /api/update/download（下载更新包到浏览器下载目录）',
       'GET /api/health'
     ]
   };
@@ -953,6 +1103,38 @@ async function handleApi(req, res, pathname, query) {
 
   if (pathname === '/api/img') {
     return serveImage(req, res, query.get('src'), method);
+  }
+
+  if (pathname === '/api/update/check') {
+    try {
+      return sendJson(res, 200, await getUpdateFeed(), method);
+    } catch (err) {
+      return sendJson(res, 502, {
+        configured: true,
+        current: normalizeVersion(VERSION),
+        message: '检查更新失败：' + (err.message || '无法访问更新源')
+      }, method);
+    }
+  }
+
+  if (pathname === '/api/update/download') {
+    try {
+      const feed = await getUpdateFeed();
+      if (!feed.configured) return sendJson(res, 400, { message: feed.message, configured: false }, method);
+      if (!feed.hasUpdate) {
+        return sendJson(res, 409, { message: '当前已是最新版本 v' + feed.current, configured: true }, method);
+      }
+      const buf = await fetchUrlBuffer(feed.downloadUrl, { timeoutMs: 20000, maxBytes: 30 * 1024 * 1024 });
+      res.writeHead(200, {
+        'Content-Type': 'application/zip',
+        'Content-Length': buf.length,
+        'Content-Disposition': 'attachment; filename="jzt-update-v' + feed.latest + '.zip"',
+        'Cache-Control': 'no-store'
+      });
+      return res.end(method === 'HEAD' ? undefined : buf);
+    } catch (err) {
+      return sendJson(res, 502, { message: '下载更新包失败：' + (err.message || '未知错误') }, method);
+    }
   }
 
   if (pathname === '/api/write/status') {
