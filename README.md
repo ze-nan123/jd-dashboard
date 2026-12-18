@@ -54,12 +54,13 @@ GitHub 模式配置（`%LOCALAPPDATA%\JztDashboard\config\update.json`）：
   "mode": "github",
   "owner": "ze-nan123",
   "repo": "jd-dashboard",
-  "token": "<YOUR_TOKEN>",
+  "token": "",
   "intervalMinutes": 30,
   "enabled": true
 }
 ```
 
+- 公开仓库把 `token` 留空即可，更新器不会发送 `Authorization` 头；仓库改为 Private 后再填 token。
 - 更新器请求 `releases/latest`，从 `tag_name` 取版本，优先用 asset `digest` 校验 sha256；缺失时读仓库 `update/manifest.json`。
 - 更新包说明与 manifest 示例见 `update/manifest.json`；私有仓库拉取 asset 必须带 `Authorization: Bearer <token>`。
 - 日志：`%LOCALAPPDATA%\JztDashboard\logs\update.log`；状态：同目录 `updater-status.json`。

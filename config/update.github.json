@@ -2,7 +2,7 @@
   "mode": "github",
   "owner": "ze-nan123",
   "repo": "jd-dashboard",
-  "token": "<YOUR_TOKEN>",
+  "token": "",
   "channel": "stable",
   "intervalMinutes": 30,
   "enabled": true
