@@ -1,8 +1,8 @@
 {
   "name": "jd-dashboard-portable-win64",
   "version": "v1.6.2",
-  "buildTime": "2026-12-18 15:39:29 +08:00",
-  "buildId": "20261218-1539",
+  "buildTime": "2026-12-18 15:44:14 +08:00",
+  "buildId": "20261218-1544",
   "features": [
     "批1 只读底座（11 导航 / 27 路由）",
     "批2 快车 12 叶子 + 关键词/DMP/SKU 工具页",

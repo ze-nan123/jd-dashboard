@@ -302,7 +302,7 @@ function Copy-Update {
   param([string]$From, [string]$To)
   $robocopy = Get-Command robocopy -ErrorAction SilentlyContinue
   if ($robocopy -and $IsWin) {
-    & robocopy $From $To /E /IS /NFL /NDL /NJH /NJS /NP /XD data logs applied /XF '*.log' '*.db' '*.db-wal' '*.db-shm' 2>&1 | Out-Null
+    & robocopy $From $To /E /IS /NFL /NDL /NJH /NJS /NP /XD data logs applied /XF '*.log' '*.db' '*.db-wal' '*.db-shm' 'dashboard.json' 'cpolar.authtoken.txt' 2>&1 | Out-Null
     if ($LASTEXITCODE -ge 8) { throw ('覆盖失败，robocopy 退出码 ' + $LASTEXITCODE) }
     return
   }
@@ -316,6 +316,7 @@ function Merge-Tree {
   foreach ($item in $items) {
     if ($IsRoot -and ($item.Name -eq 'data' -or $item.Name -eq 'logs' -or $item.Name -eq 'applied')) { continue }
     if ($item.Name -like '*.log' -or $item.Name -like '*.db' -or $item.Name -like '*.db-wal' -or $item.Name -like '*.db-shm') { continue }
+    if ($item.Name -eq 'dashboard.json' -or $item.Name -eq 'cpolar.authtoken.txt') { continue }
     if ($item.PSIsContainer) {
       Merge-Tree -From $item.FullName -To (Join-Path $To $item.Name) -IsRoot $false
     } else {
