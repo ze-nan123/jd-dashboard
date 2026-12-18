@@ -1,11 +1,21 @@
 node_modules/
-data/*.db
-data/*.db-shm
-data/*.db-wal
+data/
 .DS_Store
 
 # 打包产物与恢复备份不入库
 *.zip
+dist/
+runtime/
+.screenshots/
+.uploads/
+logs/
+*.log
+更新器.exe
+
+# 本机运行配置（含 token / cpolar 凭证）不入库
+config/update.json
+config/cpolar.authtoken.txt
+
+# 打包备份
 .backup-v1.0.0/
 .attachments/
-runtime/node.exe

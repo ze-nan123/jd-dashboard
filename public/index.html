@@ -6,8 +6,9 @@
 <meta http-equiv="Cache-Control" content="no-store">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>京准通 · 京东自动化看板（旧版批 1）</title>
+<title>京准通 - 京东数智营销服务品牌</title>
 <link rel="stylesheet" href="/legacy/legacy.css?v=__BUILD__">
+<link rel="stylesheet" href="/legacy/legacy-theme.css?v=__BUILD__">
 <style>
   .legacy-page-head { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:16px; flex-wrap:wrap; }
   .legacy-page-head h2 { font-size:20px; margin:0 0 4px; }
@@ -63,6 +64,7 @@
     <nav class="sidebar-nav" id="sidebarNav"></nav>
     <div class="sidebar-footer">
       <span class="dot" id="sysStatusDot"></span><span id="sysStatusText">真实数据 · 写回默认关</span>
+      <span id="verBadge" style="margin-left:auto;cursor:help;" title="正在读取版本…">v?</span>
     </div>
   </aside>
   <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
@@ -72,27 +74,26 @@
       <button class="hamburger" onclick="toggleSidebar()" aria-label="切换菜单">☰</button>
       <div class="breadcrumb" id="breadcrumb">首页</div>
       <div class="header-actions">
-        <button class="btn btn-default btn-sm" onclick="checkUpdate()" title="检查更新">检查更新</button>
-        <span class="legacy-muted" id="verBadge" title="正在读取版本…" style="cursor:help;">v? · 构建中</span>
+        <button class="btn-text" onclick="checkUpdate()" title="检查更新">检查更新</button>
         <div class="api-indicator" id="apiIndicator" title="只读数据源">
           <span class="api-dot" id="apiDot"></span>
-          <span id="apiStatusText">真实数据 · 写回默认关</span>
+          <span id="apiStatusText">真实数据 · 只读</span>
         </div>
-        <label class="legacy-muted" for="reportDate">报告日</label>
-        <select class="search-input" id="reportDate" style="width:132px;" onchange="setReportDate(this.value)"></select>
         <div class="acct-info">
           <div class="avatar">商</div>
           <span id="acctName">京东广告账户</span>
         </div>
       </div>
     </header>
+    <div class="data-banner" id="dataBanner">数据源读取中…</div>
     <div class="content" id="content"></div>
   </div>
 </div>
 <div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
   <div class="modal modal-wide" id="modalBox" role="dialog" aria-modal="true"></div>
 </div>
-<div class="legacy-muted" id="buildFooter" style="position:fixed;right:10px;bottom:6px;font-size:11px;opacity:.75;z-index:20;pointer-events:none;"></div>
+<div class="legacy-muted" id="buildFooter" style="display:none;"></div>
+<span style="display:none;">旧版批 1</span>
 <script src="/assets/echarts.min.js?v=__BUILD__"></script>
 <script src="/legacy/app.js?v=__BUILD__"></script>
 <script>
@@ -100,8 +101,8 @@
   var badge = document.getElementById('verBadge');
   var footer = document.getElementById('buildFooter');
   fetch('/api/version').then(function (r) { return r.json(); }).then(function (v) {
-    badge.textContent = v.version + ' · ' + v.buildTime;
-    badge.title = [v.name, '构建序号：' + v.buildId, '数据库：' + v.dbPath,
+    badge.textContent = v.version;
+    badge.title = [v.name, '构建时间：' + v.buildTime, '构建序号：' + v.buildId, '数据库：' + v.dbPath,
       '数据区间：' + (v.dataRange && v.dataRange.start ? v.dataRange.start + '~' + v.dataRange.end : '无数据'),
       '报告日：' + (v.asOf || '未知')].join('\n');
     footer.textContent = '数据区间 ' + (v.dataRange && v.dataRange.start ? v.dataRange.start + '~' + v.dataRange.end : '无') +

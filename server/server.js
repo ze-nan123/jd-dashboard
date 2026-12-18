@@ -351,6 +351,42 @@ async function getUpdateFeed() {
   };
 }
 
+/** 常驻更新器状态：只读本地配置与 updater-status.json，不返回 token */
+function getUpdaterStatus() {
+  const local = process.env.LOCALAPPDATA || (process.env.USERPROFILE
+    ? path.join(process.env.USERPROFILE, 'AppData', 'Local') : '');
+  const base = local ? path.join(local, 'JztDashboard') : ROOT;
+  const configPath = path.join(base, 'config', 'update.json');
+  const statusPath = path.join(base, 'logs', 'updater-status.json');
+  const readJson = p => {
+    try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { return null; }
+  };
+  const uc = readJson(configPath) || {};
+  const st = readJson(statusPath) || {};
+  const feedUrl = String(uc.feedUrl || process.env.JZT_UPDATE_FEED_URL || '').trim();
+  let feedHost = '';
+  try { feedHost = feedUrl ? new URL(feedUrl).host : ''; } catch (e) { feedHost = ''; }
+  return {
+    configured: !!feedUrl,
+    feedHost,
+    enabled: uc.enabled !== false,
+    intervalMinutes: Number(uc.intervalMinutes) || 30,
+    installDir: uc.installDir || base,
+    configPath,
+    statusPath,
+    logPath: path.join(base, 'logs', 'update.log'),
+    updaterInstalled: fs.existsSync(path.join(ROOT, 'updater.ps1')) || fs.existsSync(path.join(base, 'updater.ps1')),
+    current: normalizeVersion(VERSION),
+    lastCheck: st.checkedAt || null,
+    lastResult: st.result || 'never',
+    lastMessage: st.message || '',
+    latestVersion: st.latestVersion || null,
+    currentVersion: st.currentVersion || ('v' + normalizeVersion(VERSION)),
+    needsAttention: !!st.needsAttention,
+    backupPath: st.backupPath || ''
+  };
+}
+
 /** 图片代理：只允许京东图片域名；失败一律返回 200 占位图，避免前端 404 与控制台报错 */
 function serveImage(req, res, src, method) {
   const sendPlaceholder = () => {
@@ -1103,6 +1139,10 @@ async function handleApi(req, res, pathname, query) {
 
   if (pathname === '/api/img') {
     return serveImage(req, res, query.get('src'), method);
+  }
+
+  if (pathname === '/api/update/status') {
+    return sendJson(res, 200, getUpdaterStatus(), method);
   }
 
   if (pathname === '/api/update/check') {

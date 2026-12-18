@@ -26,7 +26,7 @@ npm start        # http://localhost:8787/
 其他命令：
 
 ```bash
-npm test           # 看板口径 + 只读 API + 写回护栏测试（29 项）
+npm test           # 看板口径 + 只读 API + 写回护栏测试（32 项）
 npm run test:pipeline   # 采集层单测（66 项）
 ```
 
@@ -40,6 +40,30 @@ DASH_PORT=9000 DASH_DB_PATH=/tmp/demo.db npm start
 > 读接口以 **readOnly** 方式打开 SQLite；批 4 写回护栏另开可写连接（默认全关）。
 > 数据库不存在时 API 返回 503，页面会提示先执行 seed。
 > Windows 部署包：本机双击 `start.bat`；局域网内其他设备用 `start-lan.bat`（管理员运行，自动放行 8787 并打印 `http://<IP>:8787/`）。
+
+---
+
+## 1.1 自动更新与发布
+
+当前版本 **v1.7.2**。常驻更新器安装包见 `dist/jzt-updater-setup.zip`，更新包见 `dist/jzt-update-v1.7.2.zip`。
+
+GitHub 模式配置（`%LOCALAPPDATA%\JztDashboard\config\update.json`）：
+
+```json
+{
+  "mode": "github",
+  "owner": "ze-nan123",
+  "repo": "jd-dashboard",
+  "token": "<YOUR_TOKEN>",
+  "intervalMinutes": 30,
+  "enabled": true
+}
+```
+
+- 更新器请求 `releases/latest`，从 `tag_name` 取版本，优先用 asset `digest` 校验 sha256；缺失时读仓库 `update/manifest.json`。
+- 更新包说明与 manifest 示例见 `update/manifest.json`；私有仓库拉取 asset 必须带 `Authorization: Bearer <token>`。
+- 日志：`%LOCALAPPDATA%\JztDashboard\logs\update.log`；状态：同目录 `updater-status.json`。
+- 完整配置、卸载任务与故障处理见 `更新器说明.md`。
 
 ---
 

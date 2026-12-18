@@ -201,6 +201,39 @@ function Open-Browser {
   try { Start-Process $homeUrl | Out-Null } catch { Write-Log ('打开浏览器失败：' + $_.Exception.Message) }
 }
 
+function Start-UpdaterCheck {
+  if (-not $IsWin) { return }
+  $updater = Join-Path $Root 'updater.ps1'
+  if (-not (Test-Path -LiteralPath $updater)) { return }
+  try {
+    $arg = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $updater + '" -Quiet'
+    Start-Process -FilePath 'powershell.exe' -ArgumentList $arg -WindowStyle Hidden | Out-Null
+    Write-Log '已触发后台更新检查（updater.ps1）'
+  } catch {
+    Write-Log ('触发后台更新检查失败：' + $_.Exception.Message)
+  }
+}
+
+function Show-UpdaterAttention {
+  if (-not $IsWin) { return }
+  $logBase = $Root
+  if ($env:LOCALAPPDATA) { $logBase = Join-Path $env:LOCALAPPDATA 'JztDashboard' }
+  $statusFile = Join-Path (Join-Path $logBase 'logs') 'updater-status.json'
+  if (-not (Test-Path -LiteralPath $statusFile)) { return }
+  try {
+    $st = Get-Content -LiteralPath $statusFile -Raw -Encoding UTF8 | ConvertFrom-Json
+    if (-not $st.needsAttention) { return }
+    Add-Type -AssemblyName System.Windows.Forms | Out-Null
+    $msg = '上次自动更新失败：' + [string]$st.message + "`r`n`r`n" +
+      '日志：' + [string]$st.logPath + "`r`n`r`n" +
+      '可双击安装目录下的「更新器.exe」重试，或查看桌面「修复或配置更新.txt」。'
+    [System.Windows.Forms.MessageBox]::Show($msg, '京东自动化看板 · 更新提示', 'OK', 'Warning') | Out-Null
+    Write-Log ('已提示上次自动更新失败：' + [string]$st.message)
+  } catch {
+    Write-Log ('读取更新器状态失败：' + $_.Exception.Message)
+  }
+}
+
 function Backup-Database {
   $db = Join-Path $Root 'data\jzt.db'
   if (-not (Test-Path -LiteralPath $db)) { return }
@@ -402,6 +435,8 @@ try {
   Write-Log ('日志文件：' + $log)
   Write-Log ('服务日志：' + $serverLog)
 
+  Show-UpdaterAttention
+
   $localVer = Get-LocalVersion $Root
   Write-Log ('本机安装版本：v' + $localVer)
 
@@ -422,6 +457,7 @@ try {
       Write-Log ('端口 ' + $Port + ' 由本目录服务占用，版本 v' + $runVer + ' 一致，直接打开浏览器')
       Open-Browser
       Write-Result -Status RUNNING -Message ('已在运行 v' + $localVer + '，已打开浏览器')
+      Start-UpdaterCheck
       exit 0
     }
     Write-Log ('端口 ' + $Port + ' 上的服务不可复用（本目录=' + $allOwned + '，端口版本=v' + $runVer + '，本机=v' + $localVer + '）：' + (Format-Owners $owners))
@@ -489,6 +525,7 @@ try {
   Write-Log ('版本一致：端口 v' + $runVer + '，本机 v' + $localVer)
   Open-Browser
   Write-Result -Status OK -Message ('v' + $localVer + ' 已生效（无需解压重装；以后下载更新包后点图标即可）')
+  Start-UpdaterCheck
   exit 0
 } catch {
   $msg = $_.Exception.Message

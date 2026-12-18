@@ -6,6 +6,7 @@ const state = {
   pages: null,
   page: 'home',
   asOf: null,
+  home: { search: '', status: 'all' },
   dc: { start: '', end: '' },
   dcAcc: { dim: 'channel', expanded: {}, showCols: false, window: 0, caliber: 'click', orderType: 'all', target: 'all', cols: { share: true, roi: true, cpc: true, clicks: true, impressions: true, orders: true, gmv: true, days: true } },
   dcEff: { dim: 'product', all: false, showCols: false, cols: { share: true, roi: true, cpc: true, clicks: true, impressions: true, orders: true, gmv: true, extra: true } },
@@ -133,6 +134,45 @@ function aliasPage(id) {
   return id;
 }
 
+/* 快车场景 Tab：hash 形如 #/kc-goods-keyword?scene=keyword，切换不跳路由 */
+function hashParts() {
+  const raw = (location.hash || '').replace(/^#\/?/, '');
+  const qi = raw.indexOf('?');
+  const path = qi >= 0 ? raw.slice(0, qi) : raw;
+  let scene = '';
+  if (qi >= 0) {
+    try { scene = new URLSearchParams(raw.slice(qi + 1)).get('scene') || ''; } catch (e) { scene = ''; }
+  }
+  return { path: aliasPage(path), scene: scene };
+}
+
+function kcSceneKey(id) {
+  return String(id || '').replace(/^kc-(goods|shop|campaign|content)-/, '');
+}
+
+function kcPageForScene(scene, basePage) {
+  if (!scene) return null;
+  const group = basePage && String(basePage).indexOf('kc-') === 0 ? kcTabGroup(basePage) : 'goods';
+  const hit = (KC_TAB_GROUPS[group] || []).find(t => kcSceneKey(t.id) === scene);
+  return hit ? hit.id : null;
+}
+
+function kcSceneClick(id) {
+  const target = String(id || '');
+  if (!isPage(target) || target.indexOf('kc-') !== 0) return;
+  if (target === state.page) return;
+  state.page = target;
+  state.expanded.kuaiche = true;
+  if (window.history && history.replaceState) {
+    history.replaceState(null, '', '#/' + target + '?scene=' + kcSceneKey(target));
+  } else {
+    location.hash = '#/' + target + '?scene=' + kcSceneKey(target);
+  }
+  renderNav();
+  updateHeader();
+  renderPage();
+}
+
 async function init() {
   try {
     const [meta, pages] = await Promise.all([api('/api/meta'), api('/api/legacy/pages')]);
@@ -146,19 +186,28 @@ async function init() {
   state.dc.start = todayMonthStart();
   state.dc.end = reportEnd();
   const sel = $('reportDate');
-  sel.innerHTML = (state.meta.asOfOptions || []).map(o => '<option value="' + esc(o.date) + '">' + esc(o.date) + '</option>').join('');
-  if (state.asOf) sel.value = state.asOf;
+  if (sel) {
+    sel.innerHTML = (state.meta.asOfOptions || []).map(o => '<option value="' + esc(o.date) + '">' + esc(o.date) + '</option>').join('');
+    if (state.asOf) sel.value = state.asOf;
+  }
   $('acctName').textContent = state.meta.accountKey === 'default' ? '京东广告账户' : (state.meta.accountKey || '京东广告账户');
   $('sysStatusText').textContent = state.meta.dataSource === 'http' ? '真实数据 · 只读' : '数据源：' + state.meta.dataSource;
-  const hash = (location.hash || '').replace(/^#\/?/, '');
-  state.page = isPage(aliasPage(hash)) ? aliasPage(hash) : 'home';
+  renderDataBanner();
+  const hp = hashParts();
+  let startPage = isPage(hp.path) ? hp.path : 'home';
+  const byScene = kcPageForScene(hp.scene, startPage);
+  if (byScene) startPage = byScene;
+  state.page = startPage;
   if (state.page.indexOf('kc-') === 0) state.expanded.kuaiche = true;
   if (state.page.indexOf('dc-') === 0) state.expanded.datacenter = true;
   renderNav();
   updateHeader();
   renderPage();
   window.addEventListener('hashchange', () => {
-    const id = aliasPage((location.hash || '').replace(/^#\/?/, ''));
+    const p = hashParts();
+    let id = p.path;
+    const bySc = kcPageForScene(p.scene, id);
+    if (bySc) id = bySc;
     if (isPage(id) && id !== state.page) {
       state.page = id;
       renderNav();
@@ -166,7 +215,10 @@ async function init() {
       renderPage();
     }
   });
-  window.addEventListener('resize', () => { if (window.__legacyHomeChart) window.__legacyHomeChart.resize(); });
+  window.addEventListener('resize', () => {
+    if (window.__legacyHomeChart) window.__legacyHomeChart.resize();
+    if (window.__legacyHomeDonut) window.__legacyHomeDonut.resize();
+  });
 }
 
 function toggleSidebar() {
@@ -180,7 +232,7 @@ function renderNav() {
   let html = '';
   for (const item of nav) {
     if (item.type === 'group') {
-      html += '<div style="padding:12px 20px 4px;font-size:11px;color:var(--text-light);">' + esc(item.label) + '</div>';
+      html += '<div class="nav-group-title">' + esc(item.label) + '</div>';
     } else if (item.type === 'expand') {
       const open = !!expanded[item.id];
       const active = (item.id === 'kuaiche' && state.page.indexOf('kc-') === 0) ||
@@ -190,7 +242,7 @@ function renderNav() {
         '<span class="nav-icon">' + esc(item.icon || '') + '</span><span>' + esc(item.label) + '</span>' +
         '<span class="nav-arrow">▶</span></div>';
       if (open) {
-        html += '<div class="legacy-sidebar-sub">';
+        html += '<div class="nav-sub open">';
         for (const ch of item.children || []) {
           const chActive = item.id === 'kuaiche'
             ? state.page.indexOf(ch.id) === 0
@@ -235,14 +287,26 @@ function updateHeader() {
   if (id.indexOf('kc-') === 0) {
     const group = id.indexOf('kc-goods') === 0 ? '商品推广' : id.indexOf('kc-shop') === 0 ? '店铺推广' :
       id.indexOf('kc-campaign') === 0 ? '活动推广' : '内容推广';
-    const groupPage = id === 'kc-goods-jxt' || id === 'kc-shop-top' || id === 'kc-campaign-normal' || id === 'kc-content-live';
-    text = groupPage
-      ? '快车<span class="legacy-breadcrumb-sep">/</span>' + esc(group)
-      : '快车<span class="legacy-breadcrumb-sep">/</span>' + esc(group) + '<span class="legacy-breadcrumb-sep">/</span>' + esc(id);
+    text = '快车<span class="legacy-breadcrumb-sep">/</span>' + esc(group);
   } else if (id.indexOf('dc-') === 0) {
     text = '数据中心<span class="legacy-breadcrumb-sep">/</span>' + esc(pageTitle(id));
   }
   $('breadcrumb').innerHTML = text;
+}
+
+function renderDataBanner() {
+  const el = $('dataBanner');
+  if (!el) return;
+  const m = state.meta || {};
+  const raw = m.dataSource || 'unknown';
+  const src = raw === 'http' ? '真实库（http）' : raw === 'mock' ? '模拟数据（mock）' : '未知（' + raw + '）';
+  const asOf = state.asOf || m.asOf || '—';
+  const range = state.dc.start && state.dc.end ? state.dc.start + ' ~ ' + state.dc.end : '—';
+  el.innerHTML = '<b>数据源</b> ' + esc(src) +
+    '<span class="sep">|</span><b>只读</b> <span class="ro">是</span>' +
+    '<span class="sep">|</span><b>写回</b> <span class="wo">关闭</span>' +
+    '<span class="sep">|</span><b>报告日</b> ' + esc(asOf) +
+    '<span class="sep">|</span><b>口径</b> 当月累计（' + esc(range) + '）';
 }
 
 function setReportDate(v) {
@@ -250,6 +314,7 @@ function setReportDate(v) {
   state.dc.start = todayMonthStart();
   state.dc.end = reportEnd();
   state.orders.page = 1;
+  renderDataBanner();
   renderPage();
 }
 
@@ -258,25 +323,63 @@ function renderPage() {
   const seq = ++state.seq;
   c.innerHTML = '<div class="legacy-loading">加载中…</div>';
   const id = state.page;
-  if (id === 'home') return renderHome(seq);
-  if (id === 'dc-account') return renderAccountReport(seq);
-  if (id === 'dc-effect') return renderEffect(seq);
-  if (id === 'dc-insight') return renderInsight(seq);
-  if (id === 'zhanwai') return renderZhanwai(seq);
-  if (id === 'industry') return renderIndustry(seq);
-  if (id === 'api') return renderApi(seq);
-  if (id === 'dc-order') return renderOrders(seq);
-  if (id === 'account') return renderAccountCenter(seq);
-  if (id.indexOf('kc-') === 0) return renderKcPage(seq, id);
-  if (id === 'kwords') return renderKwords(seq);
-  if (id === 'dmp') return renderDmp(seq);
-  if (id === 'sku') return renderSku(seq);
-  if (id === 'automation') return renderAutomation(seq);
-  return renderPlaceholder(seq, id);
+  let p;
+  try {
+    if (id === 'home') p = renderHome(seq);
+    else if (id === 'dc-account') p = renderAccountReport(seq);
+    else if (id === 'dc-effect') p = renderEffect(seq);
+    else if (id === 'dc-insight') p = renderInsight(seq);
+    else if (id === 'zhanwai') p = renderZhanwai(seq);
+    else if (id === 'industry') p = renderIndustry(seq);
+    else if (id === 'api') p = renderApi(seq);
+    else if (id === 'dc-order') p = renderOrders(seq);
+    else if (id === 'account') p = renderAccountCenter(seq);
+    else if (id.indexOf('kc-') === 0) p = renderKcPage(seq, id);
+    else if (id === 'kwords') p = renderKwords(seq);
+    else if (id === 'dmp') p = renderDmp(seq);
+    else if (id === 'sku') p = renderSku(seq);
+    else if (id === 'automation') p = renderAutomation(seq);
+    else p = renderPlaceholder(seq, id);
+  } catch (e) {
+    renderPageError(seq, e);
+    return;
+  }
+  if (p && typeof p.catch === 'function') p.catch(e => renderPageError(seq, e));
+  return p;
+}
+
+function errorBox(title, e) {
+  const msg = String((e && e.message) || e || '未知错误');
+  const m = msg.match(/no such table:\s*([A-Za-z0-9_.]+)/i);
+  if (m) {
+    return emptyBox('数据库缺表，待重采',
+      '缺少表 <code>' + esc(m[1]) + '</code>；执行 npm run collect:legacy 补齐后刷新。本页不使用模拟数据。',
+      '<button class="btn btn-default btn-sm" onclick="renderPage()">重试</button>');
+  }
+  return emptyBox(title, esc(msg), '<button class="btn btn-default btn-sm" onclick="renderPage()">重试</button>');
+}
+
+function renderPageError(seq, e) {
+  if (seq !== state.seq) return;
+  const msg = String((e && e.message) || e || '未知错误');
+  const m = msg.match(/no such table:\s*([A-Za-z0-9_.]+)/i);
+  const table = m ? m[1] : '';
+  const title = pageTitle(state.page);
+  $('content').innerHTML = pageHead(title, table ? '数据库缺表，待重采' : '接口异常，已降级', '<span class="legacy-chip gray">只读降级</span>') +
+    '<div class="panel"><div class="panel-body"><div class="empty-hint legacy-empty">' +
+    '<h3>' + (table ? '数据库缺表，待重采' : '页面加载失败') + '</h3>' +
+    '<p>' + esc(msg) + '</p>' +
+    '<p class="legacy-muted">' + (table
+      ? '缺少表 <code>' + esc(table) + '</code>；执行 npm run collect:legacy 补齐后刷新。本页不使用模拟数据。'
+      : '接口暂时不可用；本页不使用模拟数据。') + '</p>' +
+    '<button class="btn btn-default btn-sm" style="margin-top:10px;" onclick="renderPage()">重试</button>' +
+    '</div></div></div>';
 }
 
 function pageHead(title, desc, extra) {
-  return '<div class="legacy-page-head"><div><h2>' + esc(title) + '</h2><p>' + esc(desc || '') + '</p></div><div>' + (extra || '') + '</div></div>';
+  return '<div class="jzt-page-header" style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;">' +
+    '<div><div class="jzt-page-title">' + esc(title) + '</div><div class="jzt-page-subtitle">' + esc(desc || '') + '</div></div>' +
+    '<div>' + (extra || '') + '</div></div>';
 }
 function panel(title, body, extraClass) {
   return '<div class="panel ' + (extraClass || '') + '"><div class="panel-header"><h3>' + title + '</h3></div><div class="panel-body">' + body + '</div></div>';
@@ -284,8 +387,8 @@ function panel(title, body, extraClass) {
 function emptyBox(title, desc, action) {
   return '<div class="panel"><div class="panel-body"><div class="empty-hint legacy-empty"><h3>' + esc(title) + '</h3><p>' + (desc || '') + '</p>' + (action || '') + '</div></div></div>';
 }
-function statCard(label, value, note, color) {
-  return '<div class="stat-card"><div class="s-label">' + esc(label) + '</div><div class="s-value" style="' +
+function statCard(label, value, note, color, cls) {
+  return '<div class="stat-card ' + (cls || '') + '"><div class="s-label">' + esc(label) + '</div><div class="s-value" style="' +
     (color ? 'color:' + color + ';' : '') + '">' + value + '</div><div class="s-change">' + esc(note || '') + '</div></div>';
 }
 
@@ -298,6 +401,14 @@ function table(headers, rows, opts) {
     return '<td' + (h.num ? ' class="numeric"' : '') + '>' + (v === undefined || v === null || v === '' ? '—' : v) + '</td>';
   }).join('') + '</tr>').join('');
   return '<div class="legacy-table-wrap"><table class="jd-table"><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table></div>';
+}
+
+function emptyTable(headers, title, desc) {
+  const head = headers.map(h => '<th' + (h.num ? ' class="numeric"' : '') + '>' + esc(h.label) + '</th>').join('');
+  return '<div class="legacy-table-wrap"><table class="jd-table"><thead><tr>' + head + '</tr></thead><tbody>' +
+    '<tr><td colspan="' + headers.length + '" style="text-align:center;padding:44px 16px;">' +
+    '<div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px;">' + esc(title) + '</div>' +
+    '<div class="legacy-muted">' + esc(desc) + '</div></td></tr></tbody></table></div>';
 }
 
 function tabs(items, active) {
@@ -354,33 +465,62 @@ function cpdPanel(cpd, factor) {
 async function renderHome(seq) {
   let d;
   try { d = await api('/api/legacy/home?asof=' + encodeURIComponent(state.asOf)); }
-  catch (e) { if (seq === state.seq) $('content').innerHTML = pageHead('首页', '当月累计', '') + emptyBox('首页加载失败', esc(e.message), '<button class="btn btn-default btn-sm" onclick="renderPage()">重试</button>'); return; }
+  catch (e) { if (seq === state.seq) $('content').innerHTML = pageHead('首页', '当月累计', '') + errorBox('首页加载失败', e); return; }
   if (seq !== state.seq) return;
   const total = d.totals || {};
   const channelRows = (d.channels || []).map(c => Object.assign({}, c, { detail: c }));
   const categoryRows = (d.categories || []).map(c => Object.assign({}, c, { detail: c }));
-  let html = pageHead('首页', '报告日 ' + d.asOf + ' · 区间 ' + d.start + ' ~ ' + d.end + '（' + d.days + ' 天）', '<span class="legacy-chip">当月累计</span>');
-  html += '<div class="stat-row cols-3">' +
-    statCard('累计消耗', money(total.cost), '含品专；渠道 + 品专勾稽', 'var(--jd-red)') +
-    statCard('广告 GMV', money(total.gmv), '含品专 GMV 折算', 'var(--jd-red)') +
-    statCard('全站 ROI', roiText(total.roi), 'GMV / 消耗', 'var(--jd-red)') +
-    '</div><div class="stat-row cols-4">' +
-    statCard('点击量', num(total.clicks), '') +
-    statCard('CPC', cpcText(total.cpc), '') +
-    statCard('渠道消耗', money(d.channelTotal), '不含品专') +
-    statCard('品专消耗', money(d.cpd && d.cpd.cost), '独立，不参与排名') +
+  const caliber = '口径 当月累计 · 点击 · 不含赠品 · 成交订单';
+  let html = '<div class="toolbar home-toolbar">' +
+    '<span class="caliber-chip">' + esc(caliber) + '</span><span class="spacer"></span>' +
+    '<label>报告日 <select class="search-input" id="reportDate" style="width:128px;" onchange="setReportDate(this.value)">' +
+    (state.meta.asOfOptions || []).map(o => '<option value="' + esc(o.date) + '"' + (o.date === d.asOf ? ' selected' : '') + '>' + esc(o.date) + '</option>').join('') +
+    '</select></label>' +
+    '<span class="legacy-muted">区间 ' + esc(d.start) + ' ~ ' + esc(d.end) + '（' + num(d.days) + ' 天）</span></div>';
+  html += '<div class="stat-row cols-7">' +
+    statCard('💰 累计消耗', money(total.cost), '含品专；渠道 + 品专勾稽', null, 'is-core') +
+    statCard('📦 广告 GMV', money(total.gmv), '含品专 GMV 折算', null, 'is-core') +
+    statCard('📈 全站 ROI', roiText(total.roi), 'GMV / 消耗', null, 'is-core') +
+    statCard('👆 点击量', num(total.clicks), '') +
+    statCard('💸 CPC', cpcText(total.cpc), '') +
+    statCard('🚗 渠道消耗', money(d.channelTotal), '不含品专') +
+    statCard('🎯 品专消耗', money(d.cpd && d.cpd.cost), '独立，不参与排名') +
     '</div>';
-  html += '<div class="legacy-split">' +
-    panel('📈 日消耗趋势', '<div id="homeTrendChart" style="height:280px;"></div>') +
-    panel('📊 渠道消耗 TOP5', table([
-      { key: 'name', label: '渠道' },
+  const topChannels = channelRows.filter(c => Number(c.cost) > 0).slice(0, 5);
+  const palette = ['#e4393c', '#1890ff', '#722ed1', '#fa8c16', '#13c2c2'];
+  const breakdown = topChannels.map((c, i) =>
+    '<div class="product-breakdown-row"><span class="product-breakdown-dot" style="background:' + palette[i % palette.length] + ';"></span>' +
+    '<span class="product-breakdown-name" title="' + esc(c.name) + '">' + esc(c.name) + '</span>' +
+    '<span class="product-breakdown-value">' + money(c.cost) + '</span>' +
+    '<span class="product-breakdown-pct">' + pct(c.share) + '</span></div>').join('');
+  html += '<div class="chart-row">' +
+    panel('📈 近 ' + num(d.days) + ' 天消耗趋势（日消耗柱 / 累计线，计划口径）', '<div class="chart-canvas-wrap"><div id="homeTrendChart" style="height:235px;"></div></div>') +
+    panel('🎯 渠道消耗占比',
+      '<div class="chart-product-wrap"><div class="chart-product-canvas"><div id="homeChannelChart" style="height:235px;"></div></div>' +
+      '<div class="product-breakdown">' + (breakdown || '<p class="legacy-muted">暂无渠道数据</p>') + '</div></div>') +
+    '</div>';
+  const cp = d.campaigns || { rows: [], campaigns: 0, days: 0, totalCost: 0 };
+  const q = (state.home.search || '').trim().toLowerCase();
+  const planRows = (cp.rows || []).filter(r => !q || String(r.name || '').toLowerCase().indexOf(q) >= 0 || String(r.id || '').indexOf(q) >= 0)
+    .map(r => Object.assign({}, r, { share: cp.totalCost > 0 ? r.cost / cp.totalCost : 0 }));
+  html += '<div class="panel home-plan" style="margin-top:16px;"><div class="panel-header"><h3>📋 全部投放计划概览 ' +
+    '<span class="legacy-muted" style="font-weight:400;">共 ' + num(cp.campaigns) + ' 个计划</span></h3>' +
+    '<div class="panel-tools">' +
+    '<select class="search-input" disabled title="计划状态字段当前未采集"><option>全部计划状态（未采集）</option></select>' +
+    '<input class="search-input" id="homePlanSearch" placeholder="搜索计划名称 / ID" value="' + esc(state.home.search) + '">' +
+    '<button class="btn btn-default btn-sm" onclick="homePlanSearch()">搜索</button>' +
+    '</div></div><div class="panel-body no-padding">' +
+    table([
+      { key: 'name', label: '计划名称', render: r => '<div class="plan-name">' + esc(r.name) + '</div><div class="plan-sub">ID ' + esc(r.id) + ' · 点击查看详情</div>' },
       { key: 'cost', label: '消耗', num: true, render: r => money(r.cost) },
       { key: 'share', label: '占比', num: true, render: r => pct(r.share) },
+      { key: 'clicks', label: '点击', num: true, render: r => num(r.clicks) },
+      { key: 'orders', label: '订单', num: true, render: r => num(r.orders) },
+      { key: 'gmv', label: 'GMV', num: true, render: r => money(r.gmv) },
       { key: 'roi', label: 'ROI', num: true, render: r => roiText(r.roi) },
-      { key: 'cpc', label: 'CPC', num: true, render: r => cpcText(r.cpc) },
-      { key: 'detail', label: '详情', render: (r, i) => '<button class="btn btn-default btn-sm" onclick="showChannelDetail(' + i + ')">查看</button>' }
-    ], channelRows, { emptyTitle: '暂无渠道数据' })) +
-    '</div>';
+      { key: 'op', label: '操作', render: r => '<button class="btn btn-default btn-sm" onclick="kcOpenPlan(\'' + esc(r.id) + '\')">详情</button>' }
+    ], planRows, { emptyTitle: '暂无计划数据', emptyDesc: '当前区间没有 campaign.query 采集结果，先执行 npm run collect:legacy。' }) +
+    '</div></div>';
   html += '<div class="legacy-split" style="margin-top:16px;">' +
     panel('🏷️ 品类消耗 TOP5', (categoryRows.length ? table([
       { key: 'name', label: '品类' },
@@ -398,25 +538,6 @@ async function renderHome(seq) {
       { key: 'lastSync', label: '最后同步' }
     ], d.status || [])) +
     '</div>';
-  html += '<div style="margin-top:16px;">' +
-    panel('🗂️ 计划消耗 TOP10', (function () {
-      const cp = d.campaigns || { rows: [], campaigns: 0, days: 0, totalCost: 0 };
-      const rows = (cp.rows || []).map(r => Object.assign({}, r, {
-        share: cp.totalCost > 0 ? r.cost / cp.totalCost : 0
-      }));
-      const head = '<p class="legacy-muted" style="margin:0 0 10px;">来源 campaign.query · 已采集 ' + num(cp.campaigns) +
-        ' 个计划 / ' + num(cp.days) + ' 天 · 计划消耗合计 ' + money(cp.totalCost) + '（计划口径，不并入渠道排名）</p>';
-      return head + table([
-        { key: 'name', label: '计划' },
-        { key: 'id', label: '计划 ID' },
-        { key: 'cost', label: '消耗', num: true, render: r => money(r.cost) },
-        { key: 'share', label: '计划内占比', num: true, render: r => pct(r.share) },
-        { key: 'roi', label: 'ROI', num: true, render: r => roiText(r.roi) },
-        { key: 'cpc', label: 'CPC', num: true, render: r => cpcText(r.cpc) },
-        { key: 'clicks', label: '点击', num: true, render: r => num(r.clicks) },
-        { key: 'orders', label: '订单', num: true, render: r => num(r.orders) }
-      ], rows, { emptyTitle: '暂无计划数据', emptyDesc: '当前区间没有 campaign.query 采集结果，先执行 npm run collect:legacy。' });
-    })()) + '</div>';
   html += '<div style="margin-top:16px;">' + cpdPanel(d.cpd, d.caliber && d.caliber.cpdGmvFactor) + '</div>';
   html += '<p class="legacy-muted" style="margin-top:16px;">基线：' + esc(d.baselineLabel || '—') +
     '；大盘消耗 = 渠道 ' + money(d.channelTotal) + ' + 品专 ' + money(d.cpd && d.cpd.cost) +
@@ -424,6 +545,39 @@ async function renderHome(seq) {
   $('content').innerHTML = html;
   window.__legacyHomeChannels = channelRows;
   drawHomeTrend(d.trend || []);
+  drawHomeChannelDonut(topChannels, d.channelTotal);
+}
+
+function homePlanSearch() {
+  const el = $('homePlanSearch');
+  state.home.search = el ? el.value : '';
+  renderPage();
+}
+
+function drawHomeChannelDonut(channels, totalCost) {
+  const el = $('homeChannelChart');
+  if (!el || !window.echarts || !channels.length) return;
+  if (window.__legacyHomeDonut) { try { window.__legacyHomeDonut.dispose(); } catch (e) {} }
+  const palette = ['#e4393c', '#1890ff', '#722ed1', '#fa8c16', '#13c2c2'];
+  const chart = window.echarts.init(el);
+  window.__legacyHomeDonut = chart;
+  chart.setOption({
+    tooltip: { trigger: 'item', valueFormatter: v => money(v) },
+    series: [{
+      type: 'pie', radius: ['55%', '78%'], center: ['50%', '50%'], avoidLabelOverlap: true,
+      itemStyle: { borderColor: '#fff', borderWidth: 2 },
+      label: { show: true, fontSize: 10, formatter: p => p.percent >= 3 ? p.percent.toFixed(1) + '%' : '' },
+      labelLine: { length: 8, length2: 6 },
+      data: channels.map((c, i) => ({ name: c.name, value: c.cost, itemStyle: { color: palette[i % palette.length] } }))
+    }],
+    graphic: [{
+      type: 'text', left: 'center', top: '44%',
+      style: { text: money(totalCost), fontSize: 15, fontWeight: 700, fill: '#1a1a2e', textAlign: 'center' }
+    }, {
+      type: 'text', left: 'center', top: '54%',
+      style: { text: '渠道总消耗', fontSize: 10, fill: '#5b6472', textAlign: 'center' }
+    }]
+  });
 }
 
 function drawHomeTrend(trend) {
@@ -521,7 +675,7 @@ async function renderAccountReport(seq) {
     '&window=' + a.window + '&caliber=' + a.caliber + '&orderType=' + a.orderType + '&target=' + a.target;
   let d;
   try { d = await api(url); }
-  catch (e) { if (seq === state.seq) $('content').innerHTML = dcTabs('dc-account') + emptyBox('账户报表加载失败', esc(e.message), '<button class="btn btn-default btn-sm" onclick="renderPage()">重试</button>'); return; }
+  catch (e) { if (seq === state.seq) $('content').innerHTML = pageHead('账户报表', '10 维明细 × 转化周期', '<span class="legacy-chip">只读</span>') + dcTabs('dc-account') + errorBox('账户报表加载失败', e); return; }
   if (seq !== state.seq) return;
   const t = d.totals || {};
   const cols = state.dcAcc.cols;
@@ -678,7 +832,7 @@ async function renderEffect(seq) {
   let d;
   try { d = await api(url); }
   catch (e) {
-    if (seq === state.seq) $('content').innerHTML = dcTabs('dc-effect') + emptyBox('效果报表加载失败', esc(e.message), '<button class="btn btn-default btn-sm" onclick="renderPage()">重试</button>');
+    if (seq === state.seq) $('content').innerHTML = pageHead('效果报表', '商品 / 搜索词 / 品类 / 品牌 / 地域', '<span class="legacy-chip">只读</span>') + dcTabs('dc-effect') + errorBox('效果报表加载失败', e);
     return;
   }
   if (seq !== state.seq) return;
@@ -769,7 +923,13 @@ async function renderOrders(seq) {
     '&page=' + state.orders.page + '&pageSize=' + state.orders.pageSize + '&search=' + encodeURIComponent(state.orders.search);
   let d;
   try { d = await api(url); }
-  catch (e) { if (seq === state.seq) $('content').innerHTML = dcTabs('dc-order') + emptyBox('订单明细加载失败', esc(e.message), '<button class="btn btn-default btn-sm" onclick="renderPage()">重试</button>'); return; }
+  catch (e) {
+    if (seq === state.seq) {
+      $('content').innerHTML = pageHead('订单明细报表', 'order.query 原始订单行 + SKU 维度聚合（两个口径不相加）', '<span class="legacy-chip">只读</span>') +
+        dcTabs('dc-order') + errorBox('订单明细加载失败', e);
+    }
+    return;
+  }
   if (seq !== state.seq) return;
   let html = pageHead('订单明细报表', 'order.query 原始订单行 + SKU 维度聚合（两个口径不相加）', '<span class="legacy-chip">只读</span>');
   html += dcTabs('dc-order') + dateToolbar(state.dc.start, state.dc.end, 'dc');
@@ -830,7 +990,7 @@ async function renderAccountCenter(seq) {
   const acct = state.acct.account || '';
   let d;
   try { d = await api('/api/legacy/account-summary' + (acct ? '?account=' + encodeURIComponent(acct) : '')); }
-  catch (e) { if (seq === state.seq) $('content').innerHTML = pageHead('账户中心', '财务与余额（只读）', '') + emptyBox('账户中心加载失败', esc(e.message), '<button class="btn btn-default btn-sm" onclick="renderPage()">重试</button>'); return; }
+  catch (e) { if (seq === state.seq) $('content').innerHTML = pageHead('账户中心', '财务与余额（只读）', '') + errorBox('账户中心加载失败', e); return; }
   if (seq !== state.seq) return;
   const t = d.totals || {};
   const f = d.finance || {};
@@ -979,18 +1139,140 @@ function kpiRow4(d) {
     '</div>';
 }
 
+const KC_TAB_GROUPS = {
+  goods: [
+    { id: 'kc-goods-jxt', label: '全店智能推广' }, { id: 'kc-goods-keyword', label: '常规-关键词' },
+    { id: 'kc-goods-smart', label: '常规-智能化' }, { id: 'kc-goods-crowd', label: '常规-人群' },
+    { id: 'kc-goods-shopall', label: '全店推广' }, { id: 'kc-goods-newprod', label: '新品推广' },
+    { id: 'kc-goods-newcust', label: '新客转化' }
+  ],
+  shop: [{ id: 'kc-shop-top', label: '顶部店铺' }, { id: 'kc-shop-belt', label: '腰带店铺' }],
+  campaign: [{ id: 'kc-campaign-normal', label: '常规活动' }, { id: 'kc-campaign-theme', label: '主题活动' }],
+  content: [{ id: 'kc-content-live', label: '直播引流' }, { id: 'kc-content-video', label: '视频引流' }]
+};
+
+const KC_META = {
+  'kc-goods-jxt': { title: '商品推广 · 全店智能推广', desc: '京小通旁路取数（官方 API 无独立数据源）。', original: '京小通旁路（非官方 API）' },
+  'kc-goods-keyword': { title: '商品推广 · 关键词投放', desc: '精准定向的竞价推广工具，投放站内搜索广告资源。支持成交/加购/自定义投放目标。', original: '搜索快车-商品推广', tips: '选品建议：选有一定曝光和销量的商品；出价建议：新手推荐使用智能出价-成交目标；定向：建议优先使用词包功能。' },
+  'kc-goods-smart': { title: '商品推广 · 智能化投放', desc: '单品智能化推广计划，系统智能探索付费流量。', original: '智能投放-爆款推广' },
+  'kc-goods-crowd': { title: '商品推广 · 人群投放', desc: '以商品为主体，通过目标人群投放实现精准触达。', original: '推荐广告-商品推广' },
+  'kc-goods-shopall': { title: '商品推广 · 全店推广', desc: '全店智能优选 SKU 投放，系统自动选品与出价。', original: '智能投放-全店推广' },
+  'kc-goods-newprod': { title: '商品推广 · 新品推广', desc: '帮助新品快速冷启动，缩短成长周期。', original: '智能投放-新品推广' },
+  'kc-goods-newcust': { title: '商品推广 · 新客转化', desc: '优化新客获取成本，系统智能获取高价值新客。', original: '智能投放-新客推广' },
+  'kc-shop-top': { title: '店铺推广 · 顶部店铺（京选店铺）', desc: '搜索结果页顶部黄金位置，按 CPM 计费。', original: '搜索快车-京选店铺' },
+  'kc-shop-belt': { title: '店铺推广 · 腰带店铺', desc: '搜索结果页第 20 位穿插展示。', original: '搜索-腰带店铺' },
+  'kc-campaign-normal': { title: '活动推广 · 常规活动', desc: '以自建活动页为主体，按 CPC 计费。', original: '推荐广告-自定义活动' },
+  'kc-campaign-theme': { title: '活动推广 · 主题活动', desc: '系统生成智能活动页，智能选品与出价。', original: '推荐广告-主题活动' },
+  'kc-content-live': { title: '内容推广 · 直播引流', desc: '为直播间引流，覆盖推荐场域资源位。', original: '内容广告-直播推广' },
+  'kc-content-video': { title: '内容推广 · 视频引流', desc: '以视频内容为主体，覆盖推荐场域与逛频道。', original: '内容广告-视频推广' }
+};
+
+function kcTabGroup(id) {
+  if (id.indexOf('kc-shop') === 0) return 'shop';
+  if (id.indexOf('kc-campaign') === 0) return 'campaign';
+  if (id.indexOf('kc-content') === 0) return 'content';
+  return 'goods';
+}
+
+function kcHeaderHtml(id, suffix) {
+  const meta = KC_META[id] || { title: pageTitle(id), desc: '', original: '' };
+  return '<div class="jzt-page-header"><div class="jzt-page-title">' + esc(meta.title) + '</div>' +
+    '<div class="jzt-page-subtitle">' + esc(meta.desc) +
+    (meta.original ? '<br><span class="legacy-muted">原产品线：' + esc(meta.original) + (suffix ? ' · ' + esc(suffix) : '') + '</span>' : '') +
+    '</div></div><div class="jzt-sub-tabs">' +
+    KC_TAB_GROUPS[kcTabGroup(id)].map(t => '<div class="jzt-sub-tab ' + (t.id === id ? 'active' : '') +
+      '" onclick="kcSceneClick(\'' + t.id + '\')">' + esc(t.label) + '</div>').join('') + '</div>';
+}
+
+function kcKpiHtml(summary, err) {
+  const s = summary || {};
+  const ctr = s.impressions > 0 ? s.clicks / s.impressions : null;
+  const v = (x, f) => err ? '—' : f(x);
+  return '<div class="stat-row cols-7">' +
+    statCard('💰 累计消耗', v(s.cost, money), '计划口径', null, 'is-core') +
+    statCard('📦 GMV', v(s.gmv, money), '订单金额', null, 'is-core') +
+    statCard('👆 点击量', v(s.clicks, num), '', null, 'is-core') +
+    statCard('📈 投产比(ROI)', v(s.roi, roiText), 'GMV / 消耗', null, 'is-core') +
+    statCard('🧾 订单', v(s.orders, num), '') +
+    statCard('💸 CPC', v(s.cpc, cpcText), '') +
+    statCard('🎯 CTR', (err || ctr === null) ? '—' : pct(ctr), '点击 / 展现') +
+    '</div>';
+}
+
+/** 快车关键词样板：外壳、标题区、二级 Tab、7 指标、工具栏、计划表均按旧版版式 */
+async function renderKcKeywordSample(seq) {
+  let d = null;
+  let err = '';
+  try {
+    d = await api('/api/legacy/kc/plans?start=' + state.dc.start + '&end=' + state.dc.end +
+      '&sort=' + state.kc.sort + '&order=' + state.kc.order +
+      '&status=' + encodeURIComponent(state.kc.status || 'all') +
+      '&scene=' + encodeURIComponent(state.kc.scene || 'all') +
+      '&page=kc-goods-keyword&search=' + encodeURIComponent(state.kc.search));
+  } catch (e) { err = e.message; }
+  if (seq !== state.seq) return;
+
+  const s = (d && d.summary) || {};
+  const rows = (d && d.rows) || [];
+  const ps = d && d.pageScene;
+  const meta = KC_META['kc-goods-keyword'];
+
+  let html = kcHeaderHtml('kc-goods-keyword', ps ? '场景过滤：' + ps.label + ' · 匹配 ' + num(ps.matched) + ' / ' + num(ps.totalBefore) : '');
+  html += kcKpiHtml(s, err);
+  html += '<div class="alert alert-info">💡 ' + esc(meta.tips) + '</div>';
+
+  const statusOpts = [['all', '全部计划状态'], ['valid', '有效'], ['paused', '暂停'], ['budget_over', '预算用完'], ['ended', '已下线']];
+  html += '<div class="jzt-toolbar">' +
+    '<button class="btn btn-default btn-sm" onclick="navigate(\'dc-effect\')">📊 效果报表</button>' +
+    '<button class="btn btn-default btn-sm" onclick="navigate(\'sku\')">🎨 创意管理</button>' +
+    '<span class="spacer"></span>' +
+    '<select class="search-input" ' + (err ? 'disabled' : '') + ' onchange="kcStatus(this.value)">' +
+    statusOpts.map(o => '<option value="' + o[0] + '"' + (state.kc.status === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') +
+    '</select>' +
+    '<input class="search-input" id="kcSearch" placeholder="搜索计划名称" value="' + esc(state.kc.search) + '" ' + (err ? 'disabled' : '') + '>' +
+    '<button class="btn btn-default btn-sm" ' + (err ? 'disabled' : '') + ' onclick="kcSearch()">搜索</button>' +
+    '<span class="legacy-muted">共 ' + num(rows.length) + ' 个计划</span></div>';
+
+  if (err) html += errorBox('计划数据未采集', new Error(err));
+  const cols = [
+    { key: 'name', label: '计划名称', render: r => '<div class="plan-name">' + esc(r.name || ('计划 ' + r.id)) + '</div><div class="plan-sub">ID ' + esc(r.id) + ' · 点击查看详情</div>' },
+    { key: 'budget', label: '预算', num: true, render: r => r.budget === null || r.budget === undefined ? '<span class="legacy-muted">未采集</span>' : money(r.budget) },
+    { key: 'cost', label: '消耗', num: true, render: r => money(r.cost) },
+    { key: 'impressions', label: '展现', num: true, render: r => num(r.impressions) },
+    { key: 'clicks', label: '点击', num: true, render: r => num(r.clicks) },
+    { key: 'ctr', label: 'CTR', num: true, render: r => r.impressions > 0 ? pct(r.clicks / r.impressions) : '—' },
+    { key: 'cpc', label: 'CPC', num: true, render: r => cpcText(r.cpc) },
+    { key: 'orders', label: '订单', num: true, render: r => num(r.orders) },
+    { key: 'gmv', label: 'GMV', num: true, render: r => money(r.gmv) },
+    { key: 'roi', label: 'ROI', num: true, render: r => roiText(r.roi) },
+    { key: 'statusText', label: '状态', render: r => kcStatusChip(r) },
+    { key: 'op', label: '操作', render: r => '<button class="btn btn-default btn-sm" onclick="kcOpenPlan(\'' + esc(r.id) + '\')">详情</button>' +
+      ' <button class="btn btn-default btn-sm" onclick="kcOpenEffect(\'' + esc(r.id) + '\')">报表</button>' }
+  ];
+  const emptyTitle = err ? '数据库缺表，待重采' : (ps ? '该场景无数据' : '当前区间没有快车计划数据');
+  const emptyDesc = err ? '缺少表 legacy_campaign_struct；执行 npm run collect:legacy 补齐后刷新。本页不使用模拟数据。' : (ps ? (ps.reason || '按场景规则没有匹配计划；不复用其他场景数据。') : '先执行 npm run collect:legacy 采集该区间。');
+  if (!err) {
+    html += '<div class="panel"><div class="panel-body no-padding">' +
+      (rows.length ? table(cols, rows) : emptyTable(cols, emptyTitle, emptyDesc)) + '</div></div>';
+  }
+  html += '<p class="legacy-muted" style="margin-top:16px;">' + esc(d ? d.note : '只读展示；预算/状态来自 campaign.list.v2 结构表。') + '</p>';
+  $('content').innerHTML = html;
+}
+
 async function renderKcPage(seq, id) {
   const title = pageTitle(id);
+  if (id === 'kc-goods-keyword') return renderKcKeywordSample(seq);
   if (id === 'kc-goods-jxt') {
-    $('content').innerHTML = pageHead(title, '京小通（全店智能推广）', '<span class="legacy-chip gray">待接入</span>') +
+    $('content').innerHTML = kcHeaderHtml(id) + kcKpiHtml(null, '待接入') +
       emptyBox('京小通本轮待接入',
         '京小通（全店智能推广）在开放平台走 kuaiche.jxcampaign.list / jxgroup.list / kc.jxad.list 等独立接口；' +
-        '本账号下这些接口未返回数据，且计划结构与普通快车计划不同，批 2 不把它混进快车事实表。<br><br>' +
+        '本账号下这些接口未返回数据，且计划结构与普通快车计划不同，不把它混进快车事实表。<br><br>' +
+        '无数据原因：该场景需京小通登录态（非开放平台 appKey）；登录态失效时接口返回错误码 <b>4002</b>，' +
+        '需重新获取 token 后再采集。<br><br>' +
         '处理方式：保留入口与空态，等接口权限与字段确认后单独建表。<br><br>' +
-        '<b>本期未接入，需单独接入京小通登录态；不影响其他 22 个页面。</b>',
-        '<button class="btn btn-primary btn-sm" onclick="navigate(\'home\')">去首页</button> ' +
+        '<b>本期未接入，需单独接入京小通登录态。</b>',
         '<button class="btn btn-default btn-sm" onclick="navigate(\'kc-goods-keyword\')">查看快车计划</button> ' +
-        '<button class="btn btn-default btn-sm" onclick="kcJxtFetch()">📥 拉取数据</button>');
+        '<button class="btn btn-default btn-sm" onclick="kcJxtFetch()">📥 查看采集状态</button>');
     return;
   }
   $('content').innerHTML = '<div class="legacy-loading">加载中…</div>';
@@ -1004,8 +1286,12 @@ async function renderKcPage(seq, id) {
       '&search=' + encodeURIComponent(state.kc.search));
   } catch (e) {
     if (seq === state.seq) {
-      $('content').innerHTML = pageHead(title, '快车计划列表', '') +
-        emptyBox('加载失败', esc(e.message), '<button class="btn btn-default btn-sm" onclick="renderPage()">重试</button>');
+      const m = String(e.message || '');
+      const miss = m.match(/no such table:\s*([A-Za-z0-9_.]+)/i);
+      $('content').innerHTML = kcHeaderHtml(id) + kcKpiHtml(null, true) +
+        emptyBox(miss ? '数据库缺表，待重采' : '计划加载失败',
+          miss ? '缺少表 <code>' + esc(miss[1]) + '</code>；执行 npm run collect:legacy 补齐后刷新。本页不使用模拟数据。' : esc(m),
+          '<button class="btn btn-default btn-sm" onclick="renderPage()">重试</button>');
     }
     return;
   }
@@ -1029,8 +1315,7 @@ async function renderKcPage(seq, id) {
   const cov = d.coverage || {};
   const statusOpts = [['all', '全部计划状态'], ['valid', '有效'], ['paused', '暂停'], ['budget_over', '预算用完'], ['ended', '已下线']];
   const ps = d.pageScene;
-  let html = pageHead(title, '快车计划列表 · ' + d.start + ' ~ ' + d.end + '（' + d.days + ' 天）' +
-    (ps ? ' · 场景：' + ps.label : ''), '<span class="legacy-chip">只读</span>');
+  let html = kcHeaderHtml(id, ps ? '场景过滤：' + ps.label : '') + kcKpiHtml(d.summary, false);
   if (ps) {
     const ok = rows.length > 0;
     html += '<div class="panel" style="border-left:4px solid ' + (ok ? '#15803d' : 'var(--jd-red)') + ';margin-bottom:12px;">' +
@@ -1042,7 +1327,6 @@ async function renderKcPage(seq, id) {
         ' <button class="btn btn-default btn-sm" style="margin-top:6px;" onclick="navigate(\'home\')">返回首页</button>' : '') +
       '</div></div>';
   }
-  html += kpiRow4(d.summary);
   html += '<div class="legacy-toolbar">' +
     '<label>开始 <input type="date" class="search-input" value="' + esc(state.dc.start) + '" onchange="kcStart(this.value)"></label>' +
     '<label>结束 <input type="date" class="search-input" value="' + esc(state.dc.end) + '" onchange="kcEnd(this.value)"></label>' +
@@ -1052,7 +1336,6 @@ async function renderKcPage(seq, id) {
     '</select>' +
     '<input class="search-input" id="kcSearch" placeholder="搜索计划名称 / ID" value="' + esc(state.kc.search) + '">' +
     '<button class="btn btn-default btn-sm" onclick="kcSearch()">搜索</button>' +
-    '<button class="btn btn-primary btn-sm" onclick="kcOpenCreatePlan()">+ 新建计划</button>' +
     '<span class="legacy-muted">共 ' + rows.length + ' 个计划</span></div>';
   const struct = d.struct || {};
   if (!struct.collected) {
@@ -1064,10 +1347,7 @@ async function renderKcPage(seq, id) {
     ['cpc', 'CPC'], ['orders', '订单'], ['gmv', 'GMV'], ['roi', 'ROI']
   ], d.sort, 'kcSort');
   if (smart) html += kcSmartPanels(smart);
-  html += kcBulkBar(rows);
   html += panel('🚗 快车计划（' + rows.length + '）', table([
-    { key: 'sel', label: '选择', render: r => '<input type="checkbox" ' + (state.kc.selected.includes(r.id) ? 'checked' : '') +
-      ' onchange="kcToggleSelect(\'' + esc(r.id) + '\', this.checked)">' },
     { key: 'name', label: '计划' },
     { key: 'budget', label: '日预算', num: true, render: r => r.budget === null ? '<span class="legacy-muted">未采集</span>' : money(r.budget) },
     { key: 'statusText', label: '状态', render: r => kcStatusChip(r) },
@@ -1082,9 +1362,7 @@ async function renderKcPage(seq, id) {
     { key: 'roi', label: 'ROI', num: true, render: r => roiText(r.roi) },
     { key: 'actualRoi', label: '实际ROI', num: true, render: r => r.actualRoi === null ? '—' : roiText(r.actualRoi) },
     { key: 'op', label: '操作', render: r => '<button class="btn btn-default btn-sm" onclick="kcOpenPlan(\'' + esc(r.id) + '\')">详情</button>' +
-      ' <button class="btn btn-default btn-sm" onclick="kcOpenEffect(\'' + esc(r.id) + '\')">效果</button>' +
-      ' <button class="btn btn-default btn-sm" onclick="kcQuickPause(\'' + esc(r.id) + '\',\'' + (r.status === 'paused' ? 'enable' : 'pause') + '\')">' +
-      (r.status === 'paused' ? '启用' : '暂停') + '</button>' }
+      ' <button class="btn btn-default btn-sm" onclick="kcOpenEffect(\'' + esc(r.id) + '\')">效果</button>' }
   ], rows, {
     emptyTitle: ps ? '该场景无数据' : '当前区间没有快车计划数据',
     emptyDesc: ps
@@ -1094,8 +1372,7 @@ async function renderKcPage(seq, id) {
   html += '<p class="legacy-muted" style="margin-top:16px;">' + esc(d.note) +
     '<br>采集覆盖：单元 ' + num(cov.adgroupRows) + ' 行 · 关键词 ' + num(cov.keywordRows) + ' 行 · 创意 ' +
     num(cov.creativeRows) + ' 行 · 人群 ' + num(cov.crowdRows) + ' 行 · 商品定向 ' + num(cov.deliveryRows) +
-    ' 行 · 最后同步 ' + esc(cov.lastCollected || '—') + '。批量改预算/出价/启停只做预演：点击后展示 diff 与「写回未启用」，真实写入只走 /api/write/guarded（四层开关默认全关）。' +
-    ' 批量改时段/溢价标 blocked，不伪造预演。</p>';
+    ' 行 · 最后同步 ' + esc(cov.lastCollected || '—') + '。本页只读展示，不提供写操作。</p>';
   $('content').innerHTML = html;
 }
 
@@ -1700,7 +1977,7 @@ async function renderKwords(seq) {
       '&sort=' + state.kw.sort + '&order=' + state.kw.order + '&page=' + state.kw.page +
       '&search=' + encodeURIComponent(state.kw.search));
   } catch (e) {
-    if (seq === state.seq) $('content').innerHTML = pageHead('关键词管理', '跨计划关键词总览', '') + emptyBox('加载失败', esc(e.message), '');
+    if (seq === state.seq) $('content').innerHTML = pageHead('关键词管理', '跨计划关键词总览', '') + errorBox('关键词加载失败', e);
     return;
   }
   if (seq !== state.seq) return;
@@ -2086,7 +2363,7 @@ async function renderDmp(seq) {
     d = await api('/api/legacy/dmp?start=' + state.dc.start + '&end=' + state.dc.end +
       '&category=' + state.dmp.category + '&sort=' + state.dmp.sort + '&order=' + state.dmp.order + '&page=' + state.dmp.page);
   } catch (e) {
-    if (seq === state.seq) $('content').innerHTML = pageHead('DMP人群管理', '人群列表（只读）', '') + emptyBox('加载失败', esc(e.message), '');
+    if (seq === state.seq) $('content').innerHTML = pageHead('DMP人群管理', '人群列表（只读）', '') + errorBox('DMP加载失败', e);
     return;
   }
   if (seq !== state.seq) return;
@@ -2321,7 +2598,7 @@ async function renderSku(seq) {
     ]);
     ov = a; cr = b; mp = c; np = e;
   } catch (e) {
-    if (seq === state.seq) $('content').innerHTML = pageHead('SKU创意管理', '创意维度（只读）', '') + emptyBox('加载失败', esc(e.message), '');
+    if (seq === state.seq) $('content').innerHTML = pageHead('SKU创意管理', '创意维度（只读）', '') + errorBox('SKU加载失败', e);
     return;
   }
   if (seq !== state.seq) return;
@@ -2979,8 +3256,7 @@ async function renderAutomation(seq) {
     ]);
   } catch (e) {
     if (seq === state.seq) {
-      $('content').innerHTML = pageHead('自动调整中心', '只读态 · 服务端规则生成清单', '') +
-        emptyBox('自动调整中心加载失败', esc(e.message), '<button class="btn btn-default btn-sm" onclick="renderPage()">重试</button>');
+      $('content').innerHTML = pageHead('自动调整中心', '只读态 · 服务端规则生成清单', '') + errorBox('自动调整中心加载失败', e);
     }
     return;
   }
@@ -3448,7 +3724,7 @@ async function renderInsight(seq) {
   let d;
   try { d = await api(url); }
   catch (e) {
-    if (seq === state.seq) $('content').innerHTML = dcTabs('dc-insight') + emptyBox('洞察报表加载失败', esc(e.message), '<button class="btn btn-default btn-sm" onclick="renderPage()">重试</button>');
+    if (seq === state.seq) $('content').innerHTML = pageHead('洞察报表', '人群洞察 + 货品四象限', '<span class="legacy-chip">本地聚合</span>') + dcTabs('dc-insight') + errorBox('洞察报表加载失败', e);
     return;
   }
   if (seq !== state.seq) return;
@@ -3555,8 +3831,7 @@ async function renderZhanwai(seq) {
     d = await api('/api/legacy/zhanwai?start=' + encodeURIComponent(state.dc.start) + '&end=' + encodeURIComponent(state.dc.end) +
       '&media=' + state.zw.media + '&sort=' + state.zw.sort + '&order=' + state.zw.order);
   } catch (e) {
-    if (seq === state.seq) $('content').innerHTML = pageHead('站外广告', '媒体结构 + 权限说明', '') +
-      emptyBox('站外广告加载失败', esc(e.message), '<button class="btn btn-default btn-sm" onclick="renderPage()">重试</button>');
+    if (seq === state.seq) $('content').innerHTML = pageHead('站外广告', '媒体结构 + 权限说明', '') + errorBox('站外广告加载失败', e);
     return;
   }
   if (seq !== state.seq) return;
@@ -3635,8 +3910,7 @@ async function renderIndustry(seq) {
     d = await api('/api/legacy/industry?start=' + encodeURIComponent(state.dc.start) + '&end=' + encodeURIComponent(state.dc.end) +
       '&section=' + state.ind.section);
   } catch (e) {
-    if (seq === state.seq) $('content').innerHTML = pageHead('行业大盘', '行业榜单与竞争分析', '') +
-      emptyBox('行业大盘加载失败', esc(e.message), '<button class="btn btn-default btn-sm" onclick="renderPage()">重试</button>');
+    if (seq === state.seq) $('content').innerHTML = pageHead('行业大盘', '行业榜单与竞争分析', '') + errorBox('行业大盘加载失败', e);
     return;
   }
   if (seq !== state.seq) return;
@@ -3696,8 +3970,7 @@ async function renderApi(seq) {
     ]);
     d = a; meta = b;
   } catch (e) {
-    if (seq === state.seq) $('content').innerHTML = pageHead('营销API', '旧版接口注册表（只读）', '') +
-      emptyBox('接口清单加载失败', esc(e.message), '<button class="btn btn-default btn-sm" onclick="renderPage()">重试</button>');
+    if (seq === state.seq) $('content').innerHTML = pageHead('营销API', '旧版接口注册表（只读）', '') + errorBox('接口清单加载失败', e);
     return;
   }
   if (seq !== state.seq) return;
@@ -3902,44 +4175,55 @@ window.autoReset = autoReset;
 window.autoToggle = autoToggle;
 // ===================== v1.6.2：检查更新（只读展示，下载走浏览器默认目录） =====================
 async function checkUpdate() {
-  openModal('检查更新', '<div class="legacy-loading">正在检查更新…</div>');
+  openModal('检查更新', '<div class="legacy-loading">正在读取更新器状态…</div>');
   let d;
   try {
-    d = await api('/api/update/check');
+    d = await api('/api/update/status');
   } catch (e) {
-    openModal('检查更新', emptyBox('检查失败', esc(e.message || '无法访问更新源')));
+    openModal('检查更新', emptyBox('读取失败', esc(e.message || '无法读取更新器状态')));
     return;
   }
-  if (!d.configured) {
-    openModal('检查更新', emptyBox('未配置更新源',
-      '当前没有可用的更新源，无法检查新版本。<br><br>' +
-      '配置方式：环境变量 <code>JZT_UPDATE_FEED_URL</code>，或 <code>config/dashboard.json</code> 的 ' +
-      '<code>updateFeedUrl</code>，指向返回 JSON 的地址：<br>' +
-      '<code>{"version":"1.6.3","url":"https://example.com/jzt-update-v1.6.3.zip"}</code><br><br>' +
-      '未配置时不会展示任何模拟版本。'));
-    return;
-  }
-  if (d.hasUpdate) {
-    openModal('发现新版本 v' + esc(d.latest),
-      '<p>当前版本 <b>v' + esc(d.current) + '</b>，最新版本 <b>v' + esc(d.latest) + '</b>。</p>' +
-      (d.notes ? '<p class="legacy-muted">' + esc(d.notes) + '</p>' : '') +
-      '<p><a class="btn btn-primary" href="/api/update/download" onclick="updateDownloading(this)">点击下载</a></p>' +
-      '<p class="legacy-muted">下载到系统「下载」目录后，下次打开看板会自动应用并重启，无需解压重装。</p>');
-    return;
-  }
-  openModal('已是最新版本', '<p>当前版本 <b>v' + esc(d.current) + '</b>，更新源最新版本 <b>v' + esc(d.latest) + '</b>。</p>');
-}
+  const resultText = {
+    updated: '已自动更新',
+    'up-to-date': '已是最新',
+    error: '更新失败',
+    disabled: '已停用',
+    'not-configured': '未配置更新源',
+    never: '尚未检查'
+  }[d.lastResult] || d.lastResult || '尚未检查';
+  let html = '<div class="panel"><div class="panel-body" style="font-size:13px;line-height:2;">' +
+    '当前版本：<b>v' + esc(d.current) + '</b><br>' +
+    '更新源：' + (d.configured ? '<b>' + esc(d.feedHost || '已配置') + '</b>' : '<span style="color:var(--jd-red);">未配置</span>') +
+    '<br>常驻更新器：' + (d.updaterInstalled ? '<b>已安装</b>' : '<span style="color:var(--jd-red);">未安装</span>') +
+    (d.enabled ? '' : '（当前已停用）') +
+    '<br>检查间隔：' + esc(String(d.intervalMinutes || 30)) + ' 分钟' +
+    '<br>上次检查：' + (d.lastCheck ? esc(String(d.lastCheck).replace('T', ' ').slice(0, 19)) : '从未') +
+    '<br>上次结果：<b>' + esc(resultText) + '</b>' +
+    (d.latestVersion ? '（源最新 v' + esc(String(d.latestVersion).replace(/^v/i, '')) + '）' : '') +
+    (d.lastMessage ? '<br>说明：' + esc(d.lastMessage) : '') +
+    '</div></div>';
 
-function updateDownloading(el) {
-  if (el) el.textContent = '已开始下载';
-  const tip = document.createElement('p');
-  tip.className = 'legacy-muted';
-  tip.textContent = '下载完成后，下次打开看板会自动应用新版本（data 会先备份）。';
-  if (el && el.parentNode) el.parentNode.appendChild(tip);
+  if (!d.configured) {
+    html += emptyBox('未配置更新源',
+      '常驻更新器已就绪，但还没有填写 feedUrl，因此不会自动拉包。<br><br>' +
+      '配置文件：<code>' + esc(d.configPath || '') + '</code><br>' +
+      '填入：<code>{"feedUrl":"https://你的地址/jzt/update.json","token":"","channel":"stable","intervalMinutes":30,"enabled":true}</code><br><br>' +
+      '保存后下一次计划任务（或双击「更新器.exe」）即开始检查；本页不自行下载。');
+  } else if (!d.updaterInstalled) {
+    html += emptyBox('常驻更新器未安装',
+      '已有更新源配置，但安装目录缺少 updater.ps1 / 计划任务。<br><br>' +
+      '请解压 updater 安装包，运行 <code>install-updater.ps1</code> 完成一次安装；安装后本页只读取状态，不再自行下载。');
+  }
+  if (d.needsAttention) {
+    html += '<div class="alert alert-danger">上次自动更新失败，下一次启动会再次提示。日志：<code>' +
+      esc(d.logPath || '') + '</code>' + (d.backupPath ? '<br>已保留备份：<code>' + esc(d.backupPath) + '</code>' : '') + '</div>';
+  }
+  html += '<p class="legacy-muted" style="margin-top:12px;">自动更新由计划任务 JztUpdater 在登录时与每 30 分钟执行；' +
+    '本页只展示 updater-status.json 的结果，不在浏览器内下载或覆盖文件。</p>';
+  openModal('检查更新', html);
 }
 
 window.checkUpdate = checkUpdate;
-window.updateDownloading = updateDownloading;
 
 window.autoToggleAt = autoToggleAt;
 window.autoToggleAll = autoToggleAll;
