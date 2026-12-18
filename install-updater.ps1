@@ -78,16 +78,10 @@ function Write-DesktopNote {
       '日志文件：' + $LogPath,
       '结果文件：' + (Join-Path (Split-Path $LogPath -Parent) 'updater-status.json'),
       '',
-      '1. 一次配置',
-      '   用记事本打开配置文件，至少填写 feedUrl：',
-      '   {',
-      '     "feedUrl": "https://你的地址/jzt/update.json",',
-      '     "token": "",',
-      '     "channel": "stable",',
-      '     "intervalMinutes": 30,',
-      '     "enabled": true,',
-      '     "installDir": "' + $Root + '"',
-      '   }',
+      '1. 当前配置',
+      '   默认 GitHub 模式：owner=ze-nan123，repo=jd-dashboard。',
+      '   公开仓库 token 留空即可；仓库改私有后把 token 填成 GitHub classic token。',
+      '   若改用自建源：把 "mode" 改为 "feed"，并填写 feedUrl。',
       '',
       '2. 立即检查一次',
       '   powershell -NoProfile -ExecutionPolicy Bypass -File "' + (Join-Path $Root 'updater.ps1') + '" -Force',
@@ -322,10 +316,28 @@ $task = Register-UpdaterTask -Root $root
 $note = Write-DesktopNote -Root $root -ConfigPath $configPath -LogPath (Join-Path $logDir 'update.log')
 if ($note) { Write-Log ('已创建桌面说明：' + $note) }
 
+$mode = 'feed'
 $feed = ''
-try { $feed = [string](Get-Content -LiteralPath $configPath -Raw -Encoding UTF8 | ConvertFrom-Json).feedUrl } catch { }
-if (-not $feed) {
-  Write-Log '提示：feedUrl 为空，更新器会跳过；请编辑配置文件填写更新源。'
+$owner = ''
+$repo = ''
+try {
+  $installedCfg = Get-Content -LiteralPath $configPath -Raw -Encoding UTF8 | ConvertFrom-Json
+  if ($installedCfg.mode) { $mode = ([string]$installedCfg.mode).Trim().ToLowerInvariant() }
+  $feed = [string]$installedCfg.feedUrl
+  $owner = [string]$installedCfg.owner
+  $repo = [string]$installedCfg.repo
+} catch { }
+$sourceReady = $true
+if ($mode -eq 'github') {
+  if ($owner -and $repo) {
+    Write-Log ('更新源：GitHub ' + $owner + '/' + $repo)
+  } else {
+    $sourceReady = $false
+    Write-Log '提示：GitHub 模式缺少 owner/repo，更新器会跳过；请编辑配置文件补全。'
+  }
+} elseif (-not $feed) {
+  $sourceReady = $false
+  Write-Log '提示：feed 模式 feedUrl 为空，更新器会跳过；请编辑配置文件填写 feedUrl。'
 }
 
 Write-Log ('完成：task=' + $task + '，config=' + $configPath)
@@ -338,6 +350,10 @@ if (-not $Quiet) {
   if ($task -eq 'skipped') { Write-Host '  计划任务：本次跳过（-NoTask 或非 Windows）' }
   elseif ($task -eq 'failed') { Write-Host '  计划任务：注册失败，请用管理员 PowerShell 重新运行本脚本' }
   else { Write-Host ('  计划任务：' + $script:TaskName + '（登录时 + 每 30 分钟）') }
-  if (-not $feed) { Write-Host '  下一步：编辑配置文件填写 feedUrl' }
+  if ($mode -eq 'github' -and $owner -and $repo) { Write-Host ('  更新源：GitHub ' + $owner + '/' + $repo) }
+  elseif (-not $sourceReady) {
+    if ($mode -eq 'github') { Write-Host '  下一步：编辑配置文件补全 owner 与 repo' }
+    else { Write-Host '  下一步：编辑配置文件填写 feedUrl' }
+  }
 }
 exit 0

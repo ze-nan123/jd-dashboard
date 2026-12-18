@@ -20,6 +20,8 @@ try { prev = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8')
 const features = Array.isArray(prev.features) ? prev.features.slice() : [];
 const FEATURE = 'v1.7.2 常驻更新器：updater.ps1 按 feed manifest 自动检查/下载/sha256 校验/备份 data/停本目录进程/覆盖/重启/校验 API，失败重试 3 次并留现场；install-updater.ps1 注册当前用户计划任务 JztUpdater（登录+每30分钟）；新增 更新器.exe；启动时触发一次检查；应用内检查更新改为只读 updater 状态';
 if (!features.some(f => f.indexOf('v1.7.2') === 0)) features.push(FEATURE);
+const FEATURE_173 = 'v1.7.3 更新器安装修正：GitHub 模式不再误报 feedUrl 为空；安装完成提示与桌面说明改为 GitHub/feed 双模式；公开仓库默认匿名（token 留空不发送 Authorization），私有仓库填 token';
+if (!features.some(f => f.indexOf('v1.7.3') === 0)) features.push(FEATURE_173);
 
 const info = {
   name: prev.name || 'jd-dashboard-portable-win64',
